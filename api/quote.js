@@ -1,4 +1,3 @@
-const fetchUpstream = require('./_fetch.js');
 // GET /api/quote
 // Returns a delayed stock quote for XMAX from a market-data provider (Finnhub by default).
 // Set the environment variable QUOTE_API_KEY (in .env). Displaying quotes on a public
@@ -15,7 +14,7 @@ module.exports = async (req, res) => {
   const key = (process.env.QUOTE_API_KEY || '').trim();
   if (!key) return fail('missing_key: QUOTE_API_KEY is not set, or the server was not restarted after adding it');
   try {
-    const r = await fetchUpstream(`https://finnhub.io/api/v1/quote?symbol=${SYMBOL}&token=${encodeURIComponent(key)}`);
+    const r = await fetch(`https://finnhub.io/api/v1/quote?symbol=${SYMBOL}&token=${encodeURIComponent(key)}`);
     if (r.status === 401 || r.status === 403) return fail('invalid_key: the provider rejected the API key (' + r.status + ')');
     if (r.status === 429) return fail('rate_limited: too many requests to the provider');
     if (!r.ok) return fail('provider_error: HTTP ' + r.status);

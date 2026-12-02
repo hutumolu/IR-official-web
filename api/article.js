@@ -1,8 +1,8 @@
-const fetchUpstream = require('./_fetch.js');
 // GET /news/:id -> a full press-release page on the IR site.
 // The text is taken from the company's own release on GlobeNewswire, cleaned, and shown in the
 // IR site's design with a source card linking to the original. Pages are cached for a day.
 const { getList } = require('./_list.js');
+const editorial = require('./_editorial');
 const T = {"en": {"home": "Investor Relations", "news": "Press Releases", "back": "← All press releases", "src": "Source", "orig": "Originally published on GlobeNewswire", "view": "View original", "related": "Related news", "copy": "Copy link", "copied": "Link copied", "print": "Print", "prev": "Previous", "next": "Next", "fail": "The full text of this press release is available at its original source. Select the button below to open it in a new window.", "note": "", "disclaimer": "This press release is reproduced from the company’s official distribution through GlobeNewswire. In any conflict, the original release and the company’s SEC filings control.", "nf": "Press release not found", "nfp": "This press release is not available. Return to the list of press releases.", "cats": {"M&A": "M&A", "AI": "AI", "Results": "Results", "Corporate": "Corporate"}, "loc": "en-US", "secnote": "Full text as filed with the SEC (Form 8-K, Exhibit 99.1).", "ftitle": "Read the full press release", "ctLead": "For investor and media inquiries, please contact:", "ctIR": "Investor Relations", "ctMail": "E-mail", "origSec": "Filed with the SEC as Exhibit 99.1 to Form 8-K"}, "zh-Hans": {"home": "投资者关系", "news": "新闻稿", "back": "← 返回新闻列表", "src": "来源", "orig": "原文发布于 GlobeNewswire", "view": "查看原文", "related": "相关新闻", "copy": "复制链接", "copied": "已复制链接", "print": "打印", "prev": "上一篇", "next": "下一篇", "fail": "本篇新闻稿全文请在原发布页面阅读，点击下方按钮将在新窗口打开。", "note": "以下正文为英文原文，如有歧义，以英文原文为准。", "disclaimer": "本新闻稿转载自公司通过 GlobeNewswire 发布的正式版本。如有不一致，以原文及公司向 SEC 提交的文件为准。", "nf": "未找到该新闻稿", "nfp": "该新闻稿暂不可用，请返回新闻列表。", "cats": {"M&A": "并购", "AI": "AI", "Results": "业绩", "Corporate": "公司动态"}, "loc": "zh-CN", "secnote": "正文取自公司向 SEC 提交的文件（8-K 附件 99.1）。", "ftitle": "阅读完整新闻稿", "ctLead": "投资者及媒体垂询，请联系：", "ctIR": "投资者关系部", "ctMail": "邮箱", "origSec": "作为 8-K 附件 99.1 提交至 SEC"}, "zh-Hant": {"home": "投資者關係", "news": "新聞稿", "back": "← 返回新聞列表", "src": "來源", "orig": "原文發佈於 GlobeNewswire", "view": "查看原文", "related": "相關新聞", "copy": "複製鏈接", "copied": "已複製鏈接", "print": "打印", "prev": "上一篇", "next": "下一篇", "fail": "本篇新聞稿全文請在原發布頁面閱讀，點擊下方按鈕將在新窗口打開。", "note": "以下正文為英文原文，如有歧義，以英文原文為準。", "disclaimer": "本新聞稿轉載自公司通過 GlobeNewswire 發佈的正式版本。如有不一致，以原文及公司向 SEC 提交的文件為準。", "nf": "未找到該新聞稿", "nfp": "該新聞稿暫不可用，請返回新聞列表。", "cats": {"M&A": "併購", "AI": "AI", "Results": "業績", "Corporate": "公司動態"}, "loc": "zh-TW", "secnote": "正文取自公司向 SEC 提交的文件（8-K 附件 99.1）。", "ftitle": "閱讀完整新聞稿", "ctLead": "投資者及媒體垂詢，請聯繫：", "ctIR": "投資者關係部", "ctMail": "郵箱", "origSec": "作為 8-K 附件 99.1 提交至 SEC"}, "fr": {"home": "Relations investisseurs", "news": "Communiqués de presse", "back": "← Tous les communiqués", "src": "Source", "orig": "Publié initialement sur GlobeNewswire", "view": "Voir l’original", "related": "Actualités associées", "copy": "Copier le lien", "copied": "Lien copié", "print": "Imprimer", "prev": "Précédent", "next": "Suivant", "fail": "Le texte intégral de ce communiqué est disponible à sa source d’origine. Cliquez sur le bouton ci-dessous pour l’ouvrir dans une nouvelle fenêtre.", "ftitle": "Lire le communiqué complet", "note": "Le texte ci-dessous est la version originale en anglais ; en cas de divergence, la version anglaise prévaut.", "disclaimer": "Ce communiqué est reproduit à partir de la diffusion officielle de la société via GlobeNewswire. En cas de divergence, le communiqué original et les documents déposés auprès de la SEC font foi.", "nf": "Communiqué introuvable", "nfp": "Ce communiqué n’est pas disponible. Retournez à la liste des communiqués.", "cats": {"M&A": "Fusions et acquisitions", "AI": "IA", "Results": "Résultats", "Corporate": "Entreprise"}, "secnote": "Texte intégral tel que déposé auprès de la SEC (formulaire 8-K, pièce 99.1).", "origSec": "Déposé auprès de la SEC en tant que pièce 99.1 du formulaire 8-K", "ctLead": "Pour toute demande des investisseurs et des médias, veuillez contacter :", "ctIR": "Relations investisseurs", "ctMail": "E-mail", "loc": "fr-FR"}, "ru": {"home": "Отношения с инвесторами", "news": "Пресс-релизы", "back": "← Все пресс-релизы", "src": "Источник", "orig": "Первоначально опубликовано на GlobeNewswire", "view": "Открыть оригинал", "related": "Похожие новости", "copy": "Скопировать ссылку", "copied": "Ссылка скопирована", "print": "Печать", "prev": "Предыдущий", "next": "Следующий", "fail": "Полный текст этого пресс-релиза доступен в первоисточнике. Нажмите кнопку ниже, чтобы открыть его в новом окне.", "ftitle": "Читать полный пресс-релиз", "note": "Ниже приведён оригинальный текст на английском языке; в случае расхождений приоритет имеет английская версия.", "disclaimer": "Этот пресс-релиз воспроизведён по официальной публикации компании через GlobeNewswire. В случае расхождений приоритет имеют оригинальный релиз и документы компании, поданные в SEC.", "nf": "Пресс-релиз не найден", "nfp": "Этот пресс-релиз недоступен. Вернитесь к списку пресс-релизов.", "cats": {"M&A": "Слияния и поглощения", "AI": "ИИ", "Results": "Результаты", "Corporate": "Корпоративные"}, "secnote": "Полный текст в редакции, поданной в SEC (форма 8-K, приложение 99.1).", "origSec": "Подано в SEC в качестве приложения 99.1 к форме 8-K", "ctLead": "По вопросам инвесторов и СМИ обращайтесь:", "ctIR": "Отдел по связям с инвесторами", "ctMail": "Эл. почта", "loc": "ru-RU"}, "ar": {"home": "علاقات المستثمرين", "news": "البيانات الصحفية", "back": "← جميع البيانات الصحفية", "src": "المصدر", "orig": "نُشر في الأصل على GlobeNewswire", "view": "عرض الأصل", "related": "أخبار ذات صلة", "copy": "نسخ الرابط", "copied": "تم نسخ الرابط", "print": "طباعة", "prev": "السابق", "next": "التالي", "fail": "النص الكامل لهذا البيان متاح في مصدره الأصلي. انقر على الزر أدناه لفتحه في نافذة جديدة.", "ftitle": "قراءة البيان الصحفي كاملاً", "note": "النص أدناه هو النسخة الإنجليزية الأصلية، ويُعتد بالنسخة الإنجليزية في حال وجود أي اختلاف.", "disclaimer": "هذا البيان الصحفي منقول من النشر الرسمي للشركة عبر GlobeNewswire. وفي حال وجود أي تعارض، يُعتد بالبيان الأصلي وملفات الشركة لدى SEC.", "nf": "لم يتم العثور على البيان الصحفي", "nfp": "هذا البيان الصحفي غير متاح. يرجى العودة إلى قائمة البيانات الصحفية.", "cats": {"M&A": "الاندماج والاستحواذ", "AI": "الذكاء الاصطناعي", "Results": "النتائج", "Corporate": "أخبار الشركة"}, "secnote": "النص الكامل كما قُدِّم إلى SEC (النموذج 8-K، المرفق 99.1).", "origSec": "مقدَّم إلى SEC بوصفه المرفق 99.1 للنموذج 8-K", "ctLead": "لاستفسارات المستثمرين ووسائل الإعلام، يرجى التواصل مع:", "ctIR": "علاقات المستثمرين", "ctMail": "البريد الإلكتروني", "loc": "ar"}, "ja": {"home": "IR情報", "news": "プレスリリース", "back": "← プレスリリース一覧", "src": "出典", "orig": "GlobeNewswireにて初出", "view": "原文を見る", "related": "関連ニュース", "copy": "リンクをコピー", "copied": "リンクをコピーしました", "print": "印刷", "prev": "前へ", "next": "次へ", "fail": "本プレスリリースの全文は配信元でご覧いただけます。下のボタンから新しいウィンドウで開きます。", "ftitle": "プレスリリース全文を読む", "note": "以下は英語の原文です。内容に相違がある場合は英語版が優先します。", "disclaimer": "本プレスリリースは、GlobeNewswireを通じた当社の公式配信を転載したものです。相違がある場合は、原文および当社がSECに提出した書類が優先します。", "nf": "プレスリリースが見つかりません", "nfp": "このプレスリリースはご利用いただけません。一覧に戻ってください。", "cats": {"M&A": "M&A", "AI": "AI", "Results": "決算", "Corporate": "企業情報"}, "secnote": "全文はSECに提出されたもの（様式8-K、添付書類99.1）です。", "origSec": "様式8-Kの添付書類99.1としてSECに提出", "ctLead": "投資家・報道関係のお問い合わせ先：", "ctIR": "IR担当", "ctMail": "メール", "loc": "ja-JP"}, "de": {"home": "Investor Relations", "news": "Pressemitteilungen", "back": "← Alle Pressemitteilungen", "src": "Quelle", "orig": "Ursprünglich veröffentlicht auf GlobeNewswire", "view": "Original ansehen", "related": "Weitere Meldungen", "copy": "Link kopieren", "copied": "Link kopiert", "print": "Drucken", "prev": "Zurück", "next": "Weiter", "fail": "Der vollständige Text dieser Pressemitteilung ist an der Originalquelle verfügbar. Über die Schaltfläche unten öffnen Sie ihn in einem neuen Fenster.", "ftitle": "Vollständige Pressemitteilung lesen", "note": "Der folgende Text ist die englische Originalfassung; bei Abweichungen ist die englische Fassung maßgeblich.", "disclaimer": "Diese Pressemitteilung gibt die offizielle Veröffentlichung des Unternehmens über GlobeNewswire wieder. Bei Abweichungen sind die Originalmitteilung und die SEC-Meldungen des Unternehmens maßgeblich.", "nf": "Pressemitteilung nicht gefunden", "nfp": "Diese Pressemitteilung ist nicht verfügbar. Kehren Sie zur Liste der Pressemitteilungen zurück.", "cats": {"M&A": "M&A", "AI": "KI", "Results": "Ergebnisse", "Corporate": "Unternehmen"}, "secnote": "Volltext gemäß Einreichung bei der SEC (Formular 8-K, Anlage 99.1).", "origSec": "Bei der SEC als Anlage 99.1 zu Formular 8-K eingereicht", "ctLead": "Für Anfragen von Investoren und Medien wenden Sie sich bitte an:", "ctIR": "Investor Relations", "ctMail": "E-Mail", "loc": "de-DE"}, "pt": {"home": "Relações com Investidores", "news": "Comunicados à imprensa", "back": "← Todos os comunicados", "src": "Fonte", "orig": "Publicado originalmente na GlobeNewswire", "view": "Ver original", "related": "Notícias relacionadas", "copy": "Copiar link", "copied": "Link copiado", "print": "Imprimir", "prev": "Anterior", "next": "Próximo", "fail": "O texto completo deste comunicado está disponível na fonte original. Clique no botão abaixo para abri-lo em uma nova janela.", "ftitle": "Ler o comunicado completo", "note": "O texto abaixo é a versão original em inglês; em caso de divergência, prevalece a versão em inglês.", "disclaimer": "Este comunicado reproduz a divulgação oficial da empresa por meio da GlobeNewswire. Em caso de divergência, prevalecem o comunicado original e os documentos arquivados pela empresa na SEC.", "nf": "Comunicado não encontrado", "nfp": "Este comunicado não está disponível. Volte à lista de comunicados.", "cats": {"M&A": "Fusões e aquisições", "AI": "IA", "Results": "Resultados", "Corporate": "Corporativo"}, "secnote": "Texto completo conforme arquivado na SEC (Formulário 8-K, Anexo 99.1).", "origSec": "Arquivado na SEC como Anexo 99.1 do Formulário 8-K", "ctLead": "Para consultas de investidores e da imprensa, entre em contato com:", "ctIR": "Relações com Investidores", "ctMail": "E-mail", "loc": "pt-BR"}, "it": {"home": "Investor Relations", "news": "Comunicati stampa", "back": "← Tutti i comunicati", "src": "Fonte", "orig": "Pubblicato originariamente su GlobeNewswire", "view": "Vedi originale", "related": "Notizie correlate", "copy": "Copia link", "copied": "Link copiato", "print": "Stampa", "prev": "Precedente", "next": "Successivo", "fail": "Il testo completo di questo comunicato è disponibile alla fonte originale. Fai clic sul pulsante qui sotto per aprirlo in una nuova finestra.", "ftitle": "Leggi il comunicato completo", "note": "Il testo seguente è la versione originale in inglese; in caso di discrepanze prevale la versione inglese.", "disclaimer": "Questo comunicato riproduce la diffusione ufficiale della società tramite GlobeNewswire. In caso di discrepanze prevalgono il comunicato originale e i documenti depositati dalla società presso la SEC.", "nf": "Comunicato non trovato", "nfp": "Questo comunicato non è disponibile. Torna all’elenco dei comunicati.", "cats": {"M&A": "M&A", "AI": "IA", "Results": "Risultati", "Corporate": "Società"}, "secnote": "Testo completo come depositato presso la SEC (Modulo 8-K, Allegato 99.1).", "origSec": "Depositato presso la SEC come Allegato 99.1 al Modulo 8-K", "ctLead": "Per richieste di investitori e media, contattare:", "ctIR": "Investor Relations", "ctMail": "E-mail", "loc": "it-IT"}, "ko": {"home": "투자자 정보", "news": "보도자료", "back": "← 전체 보도자료", "src": "출처", "orig": "GlobeNewswire에 최초 게시", "view": "원문 보기", "related": "관련 뉴스", "copy": "링크 복사", "copied": "링크가 복사되었습니다", "print": "인쇄", "prev": "이전", "next": "다음", "fail": "이 보도자료의 전문은 원 출처에서 확인할 수 있습니다. 아래 버튼을 누르면 새 창에서 열립니다.", "ftitle": "보도자료 전문 보기", "note": "아래는 영어 원문입니다. 내용이 다를 경우 영어 원문이 우선합니다.", "disclaimer": "본 보도자료는 GlobeNewswire를 통한 회사의 공식 배포본을 옮긴 것입니다. 내용이 다를 경우 원문 및 회사가 SEC에 제출한 서류가 우선합니다.", "nf": "보도자료를 찾을 수 없습니다", "nfp": "이 보도자료는 제공되지 않습니다. 보도자료 목록으로 돌아가 주세요.", "cats": {"M&A": "인수합병", "AI": "AI", "Results": "실적", "Corporate": "기업 소식"}, "secnote": "전문은 SEC에 제출된 내용(Form 8-K, 첨부 99.1)입니다.", "origSec": "Form 8-K 첨부 99.1로 SEC에 제출", "ctLead": "투자자 및 언론 문의:", "ctIR": "IR 담당", "ctMail": "이메일", "loc": "ko-KR"}};
 const LANGS = [['en','English'],['fr','Français'],['ru','Русский'],['zh-Hans','简体中文'],['zh-Hant','繁體中文'],['ar','العربية'],['ja','日本語'],['de','Deutsch'],['pt','Português'],['it','Italiano'],['ko','한국어']];
 
@@ -23,6 +23,7 @@ function extractBody(html) {
     /<(div|section|article)\b[^>]*itemprop=["']articleBody["'][^>]*>/i,
     /<(div)\b[^>]*id=["']main-body-container["'][^>]*>/i,
     /<(div)\b[^>]*class=["'][^"']*\barticle-body\b[^"']*["'][^>]*>/i,
+    /<(div|section)\b[^>]*class=["'][^"']*\b(?:article[-_]content|detail[-_]content|news[-_]content|rich[-_]text|article[-_]detail)\b[^"']*["'][^>]*>/i,
     /<(article)\b[^>]*>/i,
   ];
   for (const re of tries) {
@@ -34,8 +35,30 @@ function extractBody(html) {
   }
   return '';
 }
-const { cleanBody } = require('./_html.js');
-function clean(h) { return tidy(cleanBody(h)); }
+const OK = new Set(['p','br','ul','ol','li','strong','b','em','i','u','a','table','thead','tbody','tr','td','th','h2','h3','h4','h5','blockquote','sup','sub','hr','pre']);
+function clean(h) {
+  h = h.replace(/<!--[\s\S]*?-->/g, '')
+       .replace(/<(script|style|noscript|iframe|form|svg|button|figure|picture|video|audio|object|embed|template|select|nav|aside)\b[\s\S]*?<\/\1>/gi, '')
+       .replace(/<(img|input|source|link|meta)\b[^>]*>/gi, '');
+  h = h.replace(/<(\/?)([a-z0-9]+)\b([^>]*)>/gi, (m, close, t, attrs) => {
+    t = t.toLowerCase();
+    if (t === 'h1') t = 'h2';
+    if (t === 'div') t = 'p';
+    if (!OK.has(t)) return t === 'section' ? '\n' : '';
+    if (close) return '</' + t + '>';
+    if (t === 'a') {
+      const hm = /href\s*=\s*["']([^"']+)["']/i.exec(attrs);
+      const href = hm && /^(https?:|mailto:)/i.test(hm[1]) ? hm[1] : '';
+      return href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer nofollow">' : '<a>';
+    }
+    if (t === 'td' || t === 'th') {
+      const cs = /colspan\s*=\s*["']?(\d+)/i.exec(attrs), rs = /rowspan\s*=\s*["']?(\d+)/i.exec(attrs);
+      return '<' + t + (cs ? ' colspan="' + cs[1] + '"' : '') + (rs ? ' rowspan="' + rs[1] + '"' : '') + '>';
+    }
+    return '<' + t + '>';
+  });
+  return tidy(h);
+}
 // Remove layout leftovers from SEC exhibits (empty tables/rows/cells/paragraphs) and the old
 // investor-relations contact block, which the page replaces with its own contact card.
 const txt = (x) => x.replace(/<[^>]+>/g, '').replace(/&nbsp;|&#160;|&#xa0;|\u00a0/gi, ' ').trim();
@@ -64,7 +87,7 @@ const SEC_H = () => ({ 'User-Agent': process.env.SEC_UA || 'XMax Inc. Investor R
 const words = (t) => (String(t).toLowerCase().match(/[a-z0-9$.]{4,}/g) || []).filter((w) => !['xmax','announces','announce','with','into','from','that','inc.'].includes(w));
 async function fromSec(item, diag) {
   try {
-    const r = await fetchUpstream('https://data.sec.gov/submissions/CIK000' + CIK_NUM + '.json', { headers: SEC_H() });
+    const r = await fetch('https://data.sec.gov/submissions/CIK000' + CIK_NUM + '.json', { headers: SEC_H(), signal: AbortSignal.timeout(5000) });
     diag.sec = r.status;
     if (!r.ok) return null;
     const f = (await r.json()).filings.recent;
@@ -80,12 +103,12 @@ async function fromSec(item, diag) {
     const want = words(item.title);
     for (const c of cands.slice(0, 4)) {
       const base = 'https://www.sec.gov/Archives/edgar/data/' + CIK_NUM + '/' + c.acc + '/';
-      const ix = await fetchUpstream(base + 'index.json', { headers: SEC_H() });
+      const ix = await fetch(base + 'index.json', { headers: SEC_H(), signal: AbortSignal.timeout(5000) });
       if (!ix.ok) continue;
       const names = ((await ix.json()).directory || {}).item || [];
       const ex = names.map((x) => x.name).filter((n) => /ex[-_]?99[-_.]?0?1|ex99/i.test(n) && /\.html?$/i.test(n));
       for (const n of ex) {
-        const d = await fetchUpstream(base + n, { headers: SEC_H() });
+        const d = await fetch(base + n, { headers: SEC_H(), signal: AbortSignal.timeout(5000) });
         if (!d.ok) continue;
         const html = await d.text();
         const bm = /<body[^>]*>([\s\S]*)<\/body>/i.exec(html);
@@ -108,12 +131,12 @@ const titleOf = (x, lang) => (lang === 'zh-Hans' && x.zh) || (lang === 'zh-Hant'
 module.exports = async (req, res) => {
   const q = req.query || {};
   const id = (String(q.id || '').toLowerCase().match(/^[a-z0-9-]+/) || [''])[0];
-  const lang = T[q.lang] ? q.lang : 'en';
+  const lang = Object.hasOwn(T, q.lang) ? q.lang : 'en';
   const L = T[lang];
   // SITE_URL (e.g. https://ir.xmax.com) keeps canonical links on the company domain when requests are proxied
   const base = (process.env.SITE_URL || '').replace(/\/+$/, '') || 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
   const list = await getList();
-  const i = list.findIndex((x) => x.id === id);
+  const i = list.findIndex((x) => x.id === id || x.aliases?.includes(id));
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   if (i < 0) {
     res.setHeader('Cache-Control', 's-maxage=300');
@@ -124,8 +147,8 @@ module.exports = async (req, res) => {
   // GlobeNewswire disallows automated access to its web pages, so direct page fetching is OFF by default.
   // Article text comes from the official RSS/newsfeed (GNW_RSS) instead. Only enable GNW_FETCH_PAGES=1
   // if GlobeNewswire has given the company written permission.
-  if (process.env.GNW_FETCH_PAGES === '1') try {
-    const r = await fetchUpstream(item.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; XMaxInvestorRelations/1.0; IR@XMax.com)', 'Accept': 'text/html' } });
+  if (process.env.GNW_FETCH_PAGES === '1' && isGnw(item.url)) try {
+    const r = await fetch(item.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; XMaxInvestorRelations/1.0; IR@XMax.com)', 'Accept': 'text/html' } });
     diag.status = r.status;
     if (r.ok) {
       const html = await r.text();
@@ -136,16 +159,16 @@ module.exports = async (req, res) => {
     }
   } catch (e) { diag.error = String(e && e.message || e); }
   const len = (h) => h.replace(/<[^>]+>/g, '').trim().length;
-  let secUrl = '';
+  let secUrl = item.secUrl || '';
   if (item.body) { body = clean(item.body); diag.source = 'manual'; }
-  if (item.source === 'sec' && len(body) <= 200) {   // discovered from an 8-K: read that exhibit directly
+  if ((item.source === 'sec' || item.secUrl) && len(body) <= 200) {   // discovered from an 8-K: read that exhibit directly
     try {
-      const d = await fetchUpstream(item.url, { headers: SEC_H() });
+      const d = await fetch(item.secUrl || item.url, { headers: SEC_H(), signal: AbortSignal.timeout(5000) });
       diag.sec = d.status;
       if (d.ok) { const h = await d.text(); const bm = /<body[^>]*>([\s\S]*)<\/body>/i.exec(h); body = clean(bm ? bm[1] : h); diag.source = 'sec'; }
     } catch (e) { diag.secError = String(e && e.message || e); }
   }
-  if (len(body) <= 200 && !item.body && item.source !== 'cms') {   // 1st choice: the copy filed with the SEC (never for company-entered news)
+  if (len(body) <= 200 && !item.body && !item.corporateUrl && item.source !== 'cms') {   // 1st choice: the copy filed with the SEC (never for company-entered news)
     const sec = await fromSec(item, diag);
     if (sec && len(sec.body) > 200) { body = sec.body; secUrl = sec.url; diag.source = 'sec'; }
   }
@@ -153,14 +176,24 @@ module.exports = async (req, res) => {
     const b2 = clean(item.rss);
     if (len(b2) > len(body)) { body = b2; diag.source = 'rss'; }
   }
+  if (len(body) <= 200 && !item.body && /^https:\/\/(?:www\.)?xmax\.com\/article\/\d+\.html$/.test(item.corporateUrl || '')) {
+    try {
+      const response = await fetch(item.corporateUrl, { signal: AbortSignal.timeout(5000) });
+      if (response.ok) {
+        const html = await response.text();
+        const content = clean(extractBody(html));
+        if (len(content) > 200) { body = content; diag.source = 'company'; }
+      }
+    } catch { /* The source link remains available. */ }
+  }
   const ok = len(body) > (diag.source === 'manual' ? 0 : 200);   // text entered by the company may be short
-  if (q.debug) {
+  if (q.debug && process.env.NODE_ENV !== 'production') {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
     return res.status(200).send(JSON.stringify(Object.assign({ id, url: item.url, ok, rssConfigured: !!process.env.GNW_RSS }, diag), null, 1));
   }
   res.setHeader('Cache-Control', ok ? (diag.source === 'manual' ? 's-maxage=120, stale-while-revalidate=600' : 's-maxage=86400, stale-while-revalidate=604800') : 's-maxage=120');
-  res.status(200).send(page({ L, lang, base, id, item, secUrl, body: ok ? body : '', summary, prev: list[i + 1], next: list[i - 1],
+  res.status(200).send(page({ L, lang, base, id: item.id, item, secUrl, body: ok ? body : '', summary, prev: list[i + 1], next: list[i - 1],
     related: list.filter((x) => x.id !== id).sort((a, b) => (b.cat === item.cat) - (a.cat === item.cat)).slice(0, 4) }));
 };
 
@@ -174,6 +207,9 @@ function page(o) {
   const lk = (l) => '/news/' + id + (l === 'en' ? '' : '?lang=' + l);
   const ld = item ? JSON.stringify({ '@context': 'https://schema.org', '@type': 'NewsArticle', headline: item.title, datePublished: item.date,
     mainEntityOfPage: canon, isBasedOn: item.url, publisher: { '@type': 'Organization', name: 'XMax Inc.' }, author: { '@type': 'Organization', name: 'XMax Inc.' } }) : '';
+  const contact = editorial.read().profile?.main?.mail;
+  const emails = (contact?.length ? contact : ['IR@XMax.com', 'XmaxIR@icrinc.com'])
+    .map(mail => '<a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>').join(' / ');
   const card = (x, label) => x ? `<a class="pn" href="/news/${x.id}${lang === 'en' ? '' : '?lang=' + lang}"><small>${esc(label)}</small><span>${esc(titleOf(x, lang))}</span></a>` : '<span></span>';
   return `<!DOCTYPE html><html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark">
@@ -247,12 +283,12 @@ ${notFound ? `<h1 style="margin-top:22px">${esc(L.nf)}</h1><p class="en">${esc(L
 <h1>${esc(title)}</h1>${lang !== 'en' && title !== item.title ? `<p class="en">${esc(item.title)}</p>` : ''}
 <div class="src"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#45c8ff" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 17h3"/></svg></span>
 <span class="st"><small>${esc(L.src).toUpperCase()}</small><b>${esc(srcName(item))}</b><span>${esc(item.source === 'sec' ? L.origSec : isGnw(item.url) ? L.orig : date)}${item.source === 'sec' || isGnw(item.url) ? ' · ' + esc(date) : ''}</span>${secUrl && item.source !== 'sec' ? `<span class="sec">${esc(L.secnote)} <a href="${esc(secUrl)}" target="_blank" rel="noopener noreferrer">SEC ↗</a></span>` : ''}</span>
-${item.url ? `<a class="btn p" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(L.view)} ↗</a>` : ''}<button class="btn" id="cp" type="button">${esc(L.copy)}</button></div>`}
+${item.url ? `<a class="btn p" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(L.view)} ↗</a>` : ''}${item.corporateUrl && item.corporateUrl !== item.url ? `<a class="btn" href="${esc(item.corporateUrl)}" target="_blank" rel="noopener noreferrer">XMax.com ↗</a>` : ''}<button class="btn" id="cp" type="button">${esc(L.copy)}</button></div>`}
 </div></div>
 ${notFound ? '' : `<div class="wrap grid"><article>
 ${lang !== 'en' && L.note && body ? `<p class="note">${esc(L.note)}</p>` : ''}
 ${body ? `<div class="body">${body}</div>` : `<div class="ph"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8b7bff" stroke-width="1.8" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/></svg></span><h2>${esc(L.ftitle)}</h2><p>${esc(L.fail)}</p>${item.url ? `<a class="btn p" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(L.view)} ↗</a>` : ''}</div>`}
-<div class="ct"><p>${esc(L.ctLead)}</p><p>${esc(L.ctIR)}<br>XMax Inc.<br>${esc(L.ctMail)}: <a href="mailto:IR@XMax.com">IR@XMax.com</a> / <a href="mailto:XmaxIR@icrinc.com">XmaxIR@icrinc.com</a></p></div>
+<div class="ct"><p>${esc(L.ctLead)}</p><p>${esc(L.ctIR)}<br>XMax Inc.<br>${esc(L.ctMail)}: ${emails}</p></div>
 <div class="pnr">${card(prev, '← ' + L.prev)}${card(next, L.next + ' →')}</div>
 <p class="disc">${esc(L.disclaimer)}</p>
 </article>

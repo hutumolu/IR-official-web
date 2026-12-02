@@ -1,0 +1,11 @@
+[Unit]
+Description=Check SEC Form 13F archives for new XMax ownership data daily
+
+[Timer]
+OnBootSec=2min
+OnCalendar=daily
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

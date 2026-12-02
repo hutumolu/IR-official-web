@@ -39,12 +39,18 @@ label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .editor:focus{outline:2px solid var(--accent2);outline-offset:1px}.editor img{display:none}.editor p{margin:0 0 .8em}
 .tag.auto{color:var(--accent)}.tag.off{color:var(--bad)}.item.dim b,.item.dim .muted{opacity:.5}
 input[readonly]{opacity:.6}
+.tabs{flex-wrap:wrap}
+.editor-tabs,.editor-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.editor-tabs button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+.edit-wide{grid-column:1/-1}.edit-check{display:flex;gap:8px;align-items:center;color:var(--text);margin-top:17px}.edit-check input{width:auto}
+@media(max-width:600px){.edit-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>XMax IR 网站后台</h1>
-<div class="muted">管理"公司治理文件"、"简报资料"和"新闻稿"。点击"保存并发布"后，网站立即更新（访客刷新页面即可看到）。</div>
+<div class="muted">在这里发布新闻和资料，补录官网漏抓的财报、持股和公告，以及更新首页动态、活动和问答。</div>
 
 <div class="card" id="login">
 <h2>登录</h2>
@@ -54,7 +60,7 @@ input[readonly]{opacity:.6}
 </div>
 
 <div id="app" hidden>
-<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-s="governance">公司治理文件</button><button role="tab" aria-selected="false" data-s="presentations">简报资料</button><button role="tab" aria-selected="false" data-s="news">新闻稿</button></div>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-s="governance">公司治理文件</button><button role="tab" aria-selected="false" data-s="presentations">简报资料</button><button role="tab" aria-selected="false" data-s="news">新闻稿</button><button role="tab" aria-selected="false" data-s="updates">财报、持股与网站内容</button></div>
 <div class="card" id="docsCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 id="secTitle">公司治理文件</h2><button class="btn" id="addBtn">＋ 新增</button></div>
 <div id="list" style="margin-top:10px"></div></div>
 
@@ -88,7 +94,7 @@ input[readonly]{opacity:.6}
 
 <div class="card" id="newsCard" hidden>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>新闻稿</h2><button class="btn" id="nAddBtn">＋ 新增新闻稿</button></div>
-<div class="muted" style="margin-top:6px">这里包括网站内置的新闻、从 SEC 自动抓取的新闻（可以补充中文标题、修改分类或隐藏），以及在后台添加的新闻（可以编辑、删除）。</div>
+<div class="muted" style="margin-top:6px">可补发网站漏抓的新闻。网站自动收录的新闻可以补中文标题、关联正式业绩、修改分类或隐藏。</div>
 <div id="nlist" style="margin-top:10px"></div></div>
 
 <div class="card" id="nform" hidden>
@@ -104,9 +110,11 @@ input[readonly]{opacity:.6}
 <div><label>简体中文标题 *</label><input id="n_tzhs"></div>
 <div><label>繁体中文标题（可留空，留空显示简体）</label><input id="n_tzht"></div>
 </div>
+<label for="n_report_period">关联正式业绩（选填。填写财报报告期末，例如 2026-09-30；预告留空）</label>
+<input id="n_report_period" type="date">
 <div id="n_full">
 <label>原文链接（可留空，例如 GlobeNewswire 上这篇新闻的网址）</label><input id="n_url" placeholder="https://...">
-<label>正文（从 GlobeNewswire 或 Word 复制后直接粘贴，保留加粗、列表等基本格式和安全的附件链接）</label>
+<label>正文（从 GlobeNewswire 或 Word 复制后直接粘贴，加粗、列表等格式会保留；图片不会保留）</label>
 <div style="display:flex;gap:10px;margin-bottom:8px;flex-wrap:wrap;align-items:center"><button class="btn s" type="button" id="n_plain">清除格式（只保留文字和分段）</button><span class="muted" id="n_count"></span></div>
 <div id="n_body" class="editor" contenteditable="true"></div>
 </div>
@@ -114,17 +122,52 @@ input[readonly]{opacity:.6}
 <div class="muted" style="margin-top:10px">编辑完成后，记得点页面底部的"保存并发布"，官网才会更新。</div>
 </div>
 
-<div class="bar"><span class="msg" id="saveMsg">尚未修改</span><div style="display:flex;gap:10px"><a class="btn" href="/" target="_blank" rel="noopener">查看网站 ↗</a><button class="btn p" id="saveBtn" disabled>保存并发布</button></div></div>
+<section class="card" id="ir-editor" hidden>
+<h2>财报、持股与网站内容</h2>
+<div class="editor-tabs" aria-label="更新栏目">
+<button type="button" class="btn s" data-edit-section="finance" aria-pressed="true">财报和股本</button>
+<button type="button" class="btn s" data-edit-section="filings" aria-pressed="false">SEC 文件</button>
+<button type="button" class="btn s" data-edit-section="ownership" aria-pressed="false">机构持股</button>
+<button type="button" class="btn s" data-edit-section="milestones" aria-pressed="false">首页时间轴</button>
+<button type="button" class="btn s" data-edit-section="events" aria-pressed="false">投资者活动</button>
+<button type="button" class="btn s" data-edit-section="faq" aria-pressed="false">投资者问答</button>
+<button type="button" class="btn s" data-edit-section="profile" aria-pressed="false">网站信息</button>
+</div>
+<div class="editor-actions">
+<a class="btn s" href="/" target="_blank" rel="noopener">查看官网 ↗</a>
+<button type="button" class="btn s" id="edit-reload">重新读取</button>
+<span class="msg" id="edit-status" role="status" aria-live="polite"></span>
+</div>
+<div id="edit-content" hidden>
+<h2 id="edit-title"></h2>
+<p id="edit-hint" class="muted"></p>
+<div class="editor-actions">
+<button type="button" class="btn s" id="edit-new">＋ 新条目</button>
+<button type="button" class="btn s" id="edit-load-current">带入官网当前数据</button>
+</div>
+<form id="edit-form">
+<div class="edit-grid" id="edit-fields"></div>
+<div class="editor-actions">
+<button type="submit" class="btn p">发布到官网</button>
+<button type="button" class="btn d" id="edit-remove" hidden>撤回这条补录</button>
+</div>
+</form>
+<h2>已发布的后台记录</h2>
+<div id="edit-list"></div>
+</div>
+</section>
+<div class="bar" id="existing-save-bar"><span class="msg" id="saveMsg">尚未修改</span><div style="display:flex;gap:10px"><a class="btn" href="/" target="_blank" rel="noopener">查看网站 ↗</a><button class="btn p" id="saveBtn" disabled>保存并发布</button></div></div>
 </div>
 </div>
 
-<script src="/vendor/purify.min.js"></script>
 <script type="module">
+import { createEditor } from '/admin-editor.js';
 const $ = (s) => document.querySelector(s);
 let PW = '', DATA = null, SEC = 'governance', EDIT = -1, DIRTY = false;
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 let DIRTY_D = false, DIRTY_N = false;
+const editor = createEditor(() => PW);
 function setDirty(v, k) { if (k === 'n') DIRTY_N = v; else if (k === 'all') { DIRTY_D = v; DIRTY_N = v; } else DIRTY_D = v; DIRTY = DIRTY_D || DIRTY_N; $('#saveBtn').disabled = !DIRTY; $('#saveBtn').classList.toggle('pulse', DIRTY); $('#saveMsg').className = 'msg'; $('#saveMsg').textContent = DIRTY ? '有未发布的修改，请点右边的“保存并发布”' : '尚未修改'; }
 addEventListener('beforeunload', (e) => { if (DIRTY) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -133,24 +176,30 @@ async function login() {
   try {
     const r = await fetch('/api/docs?check=1', { headers: { 'x-admin-password': PW } });
     const j = await r.json();
-    if (!r.ok) throw new Error(r.status === 429 ? '登录尝试过多，请15分钟后再试。' : '密码不正确。');
     if (!j.password) throw new Error('网站还没有设置后台密码（ADMIN_PASSWORD）。');
     if (!j.ok) throw new Error('密码不正确。');
     if (!j.storage) throw new Error('服务器的文件存储目录无法写入，请联系 IT 检查 STORAGE_DIR 的权限。');
-    $('#pw').value = ''; // Keep the credential in memory only.
+    sessionStorage.setItem('xmax-admin', PW);
     const d = await (await fetch('/api/docs?fresh=1')).json();
     DATA = d.data; $('#login').hidden = true; $('#app').hidden = false; render();
   } catch (e) { $('#loginMsg').className = 'msg err'; $('#loginMsg').textContent = e.message || '登录失败'; }
 }
 $('#loginBtn').onclick = login;
 $('#pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
-sessionStorage.removeItem('xmax-admin'); // Remove credentials saved by earlier versions.
+const saved = sessionStorage.getItem('xmax-admin'); if (saved) { $('#pw').value = saved; login(); }
 
 document.querySelectorAll('.tabs button').forEach((b) => b.onclick = async () => {
+  if (SEC === 'updates' && b.dataset.s === 'updates') return;
+  if (SEC === 'updates' && !editor.canLeave()) return;
+  if (SEC === 'updates') editor.leave();
   SEC = b.dataset.s; document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', x === b));
   closeForm(); closeNews();
   const isNews = SEC === 'news';
-  $('#docsCard').hidden = isNews; $('#newsCard').hidden = !isNews;
+  const isEditor = SEC === 'updates';
+  $('#docsCard').hidden = isNews || isEditor; $('#newsCard').hidden = !isNews;
+  $('#ir-editor').hidden = !isEditor;
+  $('#existing-save-bar').hidden = isEditor;
+  if (isEditor) { editor.load(); return; }
   if (!isNews) { $('#secTitle').textContent = b.textContent; render(); return; }
   if (!NLOADED) {
     $('#nlist').innerHTML = '<div class="muted" style="padding:14px 0">读取中…</div>';
@@ -250,7 +299,7 @@ $('#okBtn').onclick = async () => {
 /* ===================== news ===================== */
 let NBASE = [], NCMS = { items: [], overrides: {} }, NEDIT = null, NLOADED = false;
 const CATZH = { AI: 'AI', Results: '业绩', 'M&A': '并购', Corporate: '公司动态' };
-const KIND = { cms: '后台添加', sec: '自动 · SEC', builtin: '网站内置' };
+const KIND = { cms: '后台添加', sec: '自动 · SEC', company: '自动 · 公司主站', gnw: '新闻源', builtin: '网站内置' };
 async function loadNews() {
   const r = await fetch('/api/newscms?base=1', { cache: 'no-store' });
   if (!r.ok) throw new Error('新闻数据读取失败（' + r.status + '）');
@@ -260,11 +309,11 @@ async function loadNews() {
   NLOADED = true;
 }
 function newsRows() {
-  const rows = NCMS.items.map((x) => ({ kind: 'cms', id: x.id, date: x.date, cat: x.cat, en: x.title.en, zhs: x.title.zhs, zht: x.title.zht, url: x.url }));
+  const rows = NCMS.items.map((x) => ({ kind: 'cms', id: x.id, date: x.date, cat: x.cat, en: x.title.en, zhs: x.title.zhs, zht: x.title.zht, url: x.url, reportPeriod: x.reportPeriod || '' }));
   for (const b of NBASE) {
     const o = NCMS.overrides[b.id] || {};
-    rows.push({ kind: b.source === 'sec' ? 'sec' : 'builtin', id: b.id, date: b.date, cat: o.cat || b.cat, baseCat: b.cat, en: b.title,
-      zhs: o.zhs || b.zh || '', zht: o.zhs ? (o.zht || '') : (o.zht || b.zht || ''), url: b.url, hidden: !!o.hidden });
+    rows.push({ kind: b.source && KIND[b.source] ? b.source : 'builtin', id: b.id, date: b.date, cat: o.cat || b.cat, baseCat: b.cat, en: b.title,
+      zhs: o.zhs || b.zh || '', zht: o.zhs ? (o.zht || '') : (o.zht || b.zht || ''), url: b.url, hidden: !!o.hidden, reportPeriod: o.reportPeriod || '' });
   }
   return rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
@@ -287,7 +336,7 @@ function nAct(a, id, k) {
   }
   renderNews();
 }
-function cleanOverride(id) { const o = NCMS.overrides[id]; if (o && !o.zhs && !o.zht && !o.cat && !o.hidden) delete NCMS.overrides[id]; }
+function cleanOverride(id) { const o = NCMS.overrides[id]; if (o && !o.zhs && !o.zht && !o.cat && !o.hidden && !o.reportPeriod) delete NCMS.overrides[id]; }
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function countBody() { const n = ($('#n_body').innerText || '').trim().length; $('#n_count').textContent = n ? '正文约 ' + n + ' 字' : ''; }
 function openNews(id, kind) {
@@ -301,11 +350,12 @@ function openNews(id, kind) {
   $('#n_date').value = isNew ? today() : (row ? row.date : ''); $('#n_date').readOnly = !isCms;
   $('#n_cat').value = isNew ? 'Corporate' : (row ? row.cat : 'Corporate');
   $('#n_ten').value = isNew ? '' : (row ? row.en : ''); $('#n_ten').readOnly = !isCms;
-  $('#n_tzhs').value = isNew ? '' : (row ? row.zhs || '' : ''); $('#n_tzht').value = isNew ? '' : (row ? row.zht || '' : '');
+  $('#n_tzhs').value = isNew ? '' : (row ? row.zhs : ''); $('#n_tzht').value = isNew ? '' : (row ? row.zht : '');
+  $('#n_report_period').value = row?.reportPeriod || '';
   $('#n_hideBox').hidden = isCms; $('#n_hidden').checked = !!(row && row.hidden);
   $('#n_full').hidden = !isCms;
   $('#n_url').value = cms ? cms.url || '' : '';
-  $('#n_body').innerHTML = safeBody(cms ? cms.body || '' : ''); countBody();
+  $('#n_body').innerHTML = cms ? cms.body || '' : ''; countBody();
   $('#nformMsg').textContent = ''; $('#nform').hidden = false; $('#nform').scrollIntoView({ behavior: 'smooth' });
 }
 function closeNews() { $('#nform').hidden = true; NEDIT = null; }
@@ -317,31 +367,20 @@ $('#n_plain').onclick = () => {
   const lines = ($('#n_body').innerText || '').split(/\n+/).map((l) => l.trim()).filter(Boolean);
   $('#n_body').innerHTML = lines.map((l) => '<p>' + esc(l) + '</p>').join(''); countBody();
 };
-function safeBody(h) {
-  return DOMPurify.sanitize(h, { ALLOWED_TAGS: ['p','br','ul','ol','li','strong','b','em','i','u','a','img','table','thead','tbody','tr','td','th','h2','h3','h4','h5','blockquote','sup','sub','hr','pre'], ALLOWED_ATTR: ['href','src','alt','colspan','rowspan'], ALLOW_DATA_ATTR: false });
+function tidyBody(h) {
+  return h.replace(/<!--[\s\S]*?-->/g, '').replace(/<(style|script|meta|link|xml|o:p)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(img|meta|link|input)\b[^>]*>/gi, '').replace(/\s(style|class|lang|id|data-[\w-]+)=("[^"]*"|'[^']*')/gi, '').trim();
 }
-function tidyBody(h) { return safeBody(h); }
-// Sanitize clipboard HTML before it reaches the live contenteditable DOM.
-$('#n_body').addEventListener('paste', (e) => {
-  e.preventDefault();
-  const html = e.clipboardData.getData('text/html') || esc(e.clipboardData.getData('text/plain')).replace(/\n/g, '<br>');
-  const fragment = document.createRange().createContextualFragment(safeBody(html));
-  const selection = window.getSelection();
-  if (!selection.rangeCount || !$('#n_body').contains(selection.anchorNode)) return;
-  const range = selection.getRangeAt(0); range.deleteContents();
-  const last = fragment.lastChild; range.insertNode(fragment);
-  if (last) { range.setStartAfter(last); range.collapse(true); selection.removeAllRanges(); selection.addRange(range); }
-  countBody();
-});
-$('#n_body').addEventListener('drop', e => e.preventDefault());
 $('#nOkBtn').onclick = () => {
   const err = (m) => { $('#nformMsg').className = 'msg err'; $('#nformMsg').textContent = m; };
   const zhs = $('#n_tzhs').value.trim(), zht = $('#n_tzht').value.trim(), cat = $('#n_cat').value;
+  const reportPeriod = $('#n_report_period').value;
+  if (reportPeriod && !/-(?:03-31|06-30|09-30|12-31)$/.test(reportPeriod)) return err('关联业绩请选正确的报告期末');
   if (!zhs) return err('请填写简体中文标题');
   if (NEDIT.kind !== 'cms') {
     const row = newsRows().find((x) => x.id === NEDIT.id);
     const o = NCMS.overrides[NEDIT.id] || {};
-    o.zhs = zhs; o.zht = zht; o.cat = row && cat !== row.baseCat ? cat : ''; o.hidden = $('#n_hidden').checked;
+    o.zhs = zhs; o.zht = zht; o.cat = row && cat !== row.baseCat ? cat : ''; o.hidden = $('#n_hidden').checked; o.reportPeriod = reportPeriod;
     NCMS.overrides[NEDIT.id] = o; cleanOverride(NEDIT.id);
   } else {
     const date = $('#n_date').value, en = $('#n_ten').value.trim(), url = $('#n_url').value.trim();
@@ -351,7 +390,7 @@ $('#nOkBtn').onclick = () => {
     if (url && !/^https?:\/\//i.test(url) && !/^\/files\/\S+$/.test(url)) return err('原文链接需要以 http:// 或 https:// 开头');
     if (!text && !url) return err('请粘贴正文，或至少填写原文链接');
     if (body.length > 380000) return err('正文太长（含格式超过 38 万字符），请点"清除格式"后再试');
-    const item = { id: NEDIT.id || ('n-' + uid()), date, cat, title: { en, zhs, zht }, url, body: text ? body : '' };
+    const item = { id: NEDIT.id || ('n-' + uid()), date, cat, title: { en, zhs, zht }, url, body: text ? body : '', reportPeriod };
     const i = NCMS.items.findIndex((x) => x.id === item.id);
     if (i >= 0) NCMS.items[i] = item; else NCMS.items.push(item);
   }

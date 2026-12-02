@@ -12,15 +12,14 @@ const CMS = path.join(ROOT, 'cms');
 function ensureDirs() { fs.mkdirSync(FILES, { recursive: true }); fs.mkdirSync(CMS, { recursive: true }); }
 
 function writable() {
-  try { if (fs.existsSync(path.join(ROOT, '.migration.lock'))) return false; ensureDirs(); const t = path.join(CMS, '.write-test-' + process.pid); fs.writeFileSync(t, 'ok'); fs.unlinkSync(t); return true; } catch (e) { return false; }
+  try { ensureDirs(); const t = path.join(CMS, '.write-test-' + process.pid); fs.writeFileSync(t, 'ok'); fs.unlinkSync(t); return true; } catch (e) { return false; }
 }
 
 // admin-managed content: 'docs.json' or 'news.json'
 function readJSON(name) {
-  try { return JSON.parse(fs.readFileSync(path.join(CMS, path.basename(name)), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
+  try { return JSON.parse(fs.readFileSync(path.join(CMS, path.basename(name)), 'utf8')); } catch (e) { return null; }
 }
 function writeJSON(name, data) {
-  if (fs.existsSync(path.join(ROOT, '.migration.lock'))) throw new Error('migration_in_progress');
   ensureDirs();
   const file = path.join(CMS, path.basename(name));
   const tmp = file + '.' + crypto.randomBytes(6).toString('hex') + '.tmp';

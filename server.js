@@ -8,21 +8,28 @@ const path = require('path');
 const { URL } = require('url');
 
 /* ---------- configuration ---------- */
-require('./api/_env.js')();
-const PORT = process.env.PORT === undefined ? 3000 : Number(process.env.PORT);
+(function loadEnv() {
+  const f = path.join(__dirname, '.env');
+  if (!fs.existsSync(f)) return;
+  for (const line of fs.readFileSync(f, 'utf8').split(/\r?\n/)) {
+    const m = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);
+    if (!m || line.trim().startsWith('#')) continue;
+    let v = m[2];
+    if (/^(['"]).*\1$/.test(v)) v = v.slice(1, -1);
+    if (process.env[m[1]] === undefined) process.env[m[1]] = v;
+  }
+})();
+const PORT = +process.env.PORT || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC = path.join(__dirname, 'public');
 const store = require('./api/_store.js');
-const version = require('./package.json').version;
-if (process.env.NODE_ENV === 'production') require('./tools/preflight.js').validate();
-if (fs.existsSync(path.join(store.ROOT, '.migration.lock'))) throw new Error('Migration lock exists: finish or recover migration before starting');
 
 const API = {}; // only these names are reachable from the web (helpers starting with "_" are not)
-for (const n of ['quote', 'filings', 'financials', 'news', 'newscms', 'docs', 'upload', 'article', 'sitemap', 'robots']) {
+for (const n of ['quote', 'filings', 'financials', 'ownership', 'iradmin', 'ircontent', 'news', 'newscms', 'docs', 'upload', 'article', 'sitemap', 'robots']) {
   API[n] = require('./api/' + n + '.js');
 }
 const STREAMING = new Set(['upload']);          // these read the request body themselves
-const INVALIDATES = new Set(['docs', 'newscms']); // a successful POST clears the response cache
+const INVALIDATES = new Set(['docs', 'newscms', 'iradmin']); // a successful POST clears the response cache
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
@@ -38,6 +45,7 @@ const MIME = {
 const cache = new Map();      // key -> { status, headers, body, fresh, stale }
 const inflight = new Map();   // key -> Promise (one upstream call per key at a time)
 const MAX_ENTRIES = 1000;
+let cacheGeneration = 0;
 function cacheTimes(headers) {
   const cc = String(headers['cache-control'] || '');
   if (/no-store|private/.test(cc)) return null;
@@ -50,7 +58,7 @@ function cacheTimes(headers) {
 function runFunction(name, req, query, body) {
   return new Promise((resolve) => {
     const out = { status: 200, headers: {}, body: Buffer.alloc(0), done: false };
-    const finish = () => { if (!out.done) { out.done = true; clearTimeout(timer); resolve(out); } };
+    const finish = () => { if (!out.done) { out.done = true; resolve(out); } };
     const res = {
       get statusCode() { return out.status; }, set statusCode(v) { out.status = v; },
       setHeader(k, v) { out.headers[String(k).toLowerCase()] = String(v); return res; },
@@ -62,7 +70,7 @@ function runFunction(name, req, query, body) {
       get writableEnded() { return out.done; },
     };
     req.query = query; req.body = body;
-    const timer = name === 'upload' ? null : setTimeout(() => { if (!out.done) { out.status = 504; out.headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }; out.body = Buffer.from('{"error":"timeout"}'); finish(); } }, 30000);
+    const timer = STREAMING.has(name) ? null : setTimeout(() => { if (!out.done) { out.status = 504; out.headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }; out.body = Buffer.from('{"error":"timeout"}'); finish(); } }, 30000);
     Promise.resolve().then(() => API[name](req, res)).catch((e) => {
       console.error('[api:' + name + ']', e && e.stack || e);
       if (!out.done) { out.status = 500; out.headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }; out.body = Buffer.from('{"error":"internal_error"}'); finish(); }
@@ -127,8 +135,7 @@ async function handle(req, res) {
   const isGet = req.method === 'GET' || req.method === 'HEAD';
 
   // health check for monitoring
-  if (pathname === '/healthz') { const storage = store.writable(); return sendJSON(res, storage ? 200 : 503, { ok: storage, storage, version }); }
-  if (fs.existsSync(path.join(store.ROOT, '.migration.lock'))) return sendJSON(res, 503, { error: 'migration_in_progress' });
+  if (pathname === '/healthz') return sendJSON(res, 200, { ok: true, storage: store.writable() });
 
   // uploaded files
   if (pathname.startsWith('/files/')) {
@@ -148,10 +155,6 @@ async function handle(req, res) {
   else if (pathname.startsWith('/api/')) return notFound(res);
 
   if (fn) {
-    if ((req.method === 'POST' && ['docs','newscms','upload'].includes(fn)) || (fn === 'docs' && query.check)) {
-      const status = require('./api/_auth.js').authorize(req);
-      if (status !== 200) { req.resume(); if (status === 429) res.setHeader('retry-after', '900'); return sendJSON(res, status, { error: status === 429 ? 'too_many_attempts' : 'unauthorized' }); }
-    }
     let body;
     if (!isGet && !STREAMING.has(fn)) {
       try {
@@ -163,20 +166,21 @@ async function handle(req, res) {
         return sendJSON(res, 400, { error: 'bad_request' });
       }
     }
-    const key = isGet && !req.headers['x-admin-password'] && !query.check && !query.fresh && !query.base ? fn + ' ' + u.pathname + u.search : null;
+    const key = isGet ? fn + ' ' + u.pathname + u.search : null;
     const now = Date.now();
     const hit = key && cache.get(key);
     if (hit && now < hit.fresh) return send(res, hit.status, Object.assign({}, hit.headers, { 'x-cache': 'HIT' }), hit.body, req.method === 'HEAD');
     const compute = () => {
       if (inflight.has(key)) return inflight.get(key);
+      const generation = cacheGeneration;
       const p = runFunction(fn, req, Object.assign({}, query), body).then((out) => {
         const t = out.status === 200 && cacheTimes(out.headers);
-        if (key && t) {
+        if (key && t && generation === cacheGeneration) {
           if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value);
           cache.set(key, { status: out.status, headers: out.headers, body: out.body, fresh: Date.now() + t.maxAge * 1000, stale: Date.now() + (t.maxAge + t.swr) * 1000 });
         }
         return out;
-      }).finally(() => { if (key) inflight.delete(key); });
+      }).finally(() => { if (key && inflight.get(key) === p) inflight.delete(key); });
       if (key) inflight.set(key, p);
       return p;
     };
@@ -185,7 +189,11 @@ async function handle(req, res) {
       return send(res, hit.status, Object.assign({}, hit.headers, { 'x-cache': 'STALE' }), hit.body, req.method === 'HEAD');
     }
     const out = key ? await compute() : await runFunction(fn, req, query, body);
-    if (!isGet && INVALIDATES.has(fn) && out.status === 200) cache.clear();
+    if (!isGet && INVALIDATES.has(fn) && out.status === 200) {
+      cacheGeneration++;
+      cache.clear();
+      inflight.clear();
+    }
     return send(res, out.status, Object.assign({}, out.headers, { 'x-cache': key ? 'MISS' : 'BYPASS' }), out.body, req.method === 'HEAD');
   }
 
@@ -207,13 +215,23 @@ const server = http.createServer((req, res) => {
     if (!res.headersSent) sendJSON(res, 500, { error: 'internal_error' }); else res.end();
   });
 });
-server.requestTimeout = ((+process.env.UPLOAD_TIMEOUT_SECONDS || 900) + 10) * 1000;   // large uploads on slow connections
+server.requestTimeout = 15 * 60 * 1000;   // large uploads on slow connections
 server.headersTimeout = 60 * 1000;
 store.ensureDirs();
 server.listen(PORT, HOST, () => {
-  console.log(`XMax IR server listening on http://${HOST}:${server.address().port}  (storage: ${store.ROOT}, writable: ${store.writable()})`);
+  console.log(`XMax IR server listening on http://${HOST}:${PORT}  (storage: ${store.ROOT}, writable: ${store.writable()})`);
   if (!process.env.ADMIN_PASSWORD) console.warn('WARNING: ADMIN_PASSWORD is not set; the admin page cannot be used.');
   if (!process.env.QUOTE_API_KEY) console.warn('WARNING: QUOTE_API_KEY is not set; the stock quote will not show.');
   if (!process.env.SITE_URL) console.warn('WARNING: SITE_URL is not set; canonical links will use the request host.');
 });
+// Warm independent public sources even when there is no browser on the site.
+function refreshPublicSources() {
+  for (const name of ['filings', 'financials', 'news']) {
+    runFunction(name, { method: 'GET', headers: {} }, {}, undefined).catch(error => console.warn('[refresh]', name, error.message));
+  }
+}
+if (process.env.NODE_ENV !== 'test') {
+  setTimeout(refreshPublicSources, 1500).unref();
+  setInterval(refreshPublicSources, 5 * 60 * 1000 + 2000).unref();
+}
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 5000).unref(); });

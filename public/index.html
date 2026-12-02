@@ -280,6 +280,11 @@ html:not([lang="en"]) .lnote{display:block}
 .tvl svg{opacity:.7}
 @keyframes tvsh{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.tvl{animation:none}}
+.dynamic-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0 24px}
+.dynamic-metrics strong{display:block;color:var(--text);font:700 clamp(22px,4vw,45px)/1.15 Sora,sans-serif;overflow-wrap:anywhere}
+.dynamic-metrics small,.release-timeline small{color:var(--muted)}.mix-line{display:grid;grid-template-columns:minmax(96px,1fr) 3fr auto;gap:12px;align-items:center;margin:14px 0}.mix-track{height:22px;background:var(--surface2);border-radius:6px;overflow:hidden}.mix-track i{display:block;height:100%;border-radius:6px;background:var(--accent)}.mix-line:nth-of-type(2) i{background:var(--accent2)}
+.release-timeline{list-style:none;margin:12px 0;padding:0;display:grid;gap:7px}.release-timeline li{border-left:2px solid var(--accent2);padding:4px 12px;display:grid;grid-template-columns:minmax(102px,auto) 1fr;gap:10px}.release-timeline a,.slide .cap a{color:var(--accent);text-decoration:none}.release-timeline a:hover,.slide .cap a:hover{text-decoration:underline}
+@media(max-width:600px){.dynamic-metrics{grid-template-columns:1fr;gap:9px}.release-timeline li{grid-template-columns:1fr;gap:1px}.mix-line{grid-template-columns:minmax(65px,1fr) 1fr auto;gap:6px}}
 </style>
 </head>
 <body>
@@ -311,17 +316,17 @@ html:not([lang="en"]) .lnote{display:block}
 <span class="tick"><b>NASDAQ: XMAX</b>XMax Inc.</span>
 <h1><span class="grad" data-i="16">Investor</span> <span data-i="17">Relations</span></h1>
 <div class="type"><span id="typed"></span></div>
-<p class="lead" data-i="18">Financial results, SEC filings, ownership data and investor resources for XMax Inc.</p>
+<p class="lead" id="company-lead" data-i="18">Financial results, SEC filings, ownership data and investor resources for XMax Inc.</p>
 <div class="btns"><a class="btn p" href="#financials"><span data-i="19">View financials</span> →</a><a class="btn" href="#filings" data-i="9">SEC Filings</a></div>
 </div>
 <aside class="panel" aria-label="Stock information">
 <div class="ph-top"><b class="grad">XMAX</b><span>Nasdaq Capital Market</span></div>
 <div class="quote"><div class="row"><strong class="px">—.——</strong><span class="chg pxc"></span></div><small><span data-i="24">Delayed quote</span><span class="badge pxb" data-i="25">Live at launch</span><span class="pxt"></span></small></div>
-<div class="stat"><span data-i="26">Shares outstanding</span><em>64,875,626</em></div>
-<div class="stat"><span data-i="27">As of</span><em>Sep 15, 2026</em></div>
-<div class="stat"><span data-i="28">Institutional holders</span><em>74</em></div>
-<div class="stat"><span data-i="29">Latest 10-Q</span><em>Q2 2026</em></div>
-<div class="stat"><span data-i="30">Fiscal year end</span><em>Dec 31</em></div>
+<div class="stat"><span class="issuer-share-label">Shares outstanding</span><em class="issuer-shares">—</em></div>
+<div class="stat"><span data-i="27">As of</span><em class="issuer-date">—</em></div>
+<div class="stat"><span data-i="28">Institutional holders</span><em id="hero-holders">—</em></div>
+<div class="stat"><span id="hero-form-label">Latest financial report</span><em id="hero-report">—</em></div>
+<div class="stat"><span data-i="30">Fiscal year end</span><em class="issuer-fye">—</em></div>
 </aside>
 </div></div>
 <div class="mq" aria-label="Latest SEC filings"><div class="mq-l"><span class="dot open"></span>SEC FEED</div><div class="mq-in"><div class="mqt" id="mqt"></div></div></div>
@@ -330,31 +335,10 @@ html:not([lang="en"]) .lnote{display:block}
 <div class="sh"><div><span class="no">01</span><h2 data-i="35">Highlights</h2><p class="sub" data-i="36">The story in four charts</p></div></div>
 <div class="card car" id="car" tabindex="0" aria-roledescription="carousel" aria-label="Highlights">
 <div class="track" id="trk">
-<div class="slide"><h3>Revenue mix, six months ended June 30, 2026</h3>
-<svg viewBox="0 0 640 200" role="img" aria-label="Furniture revenue 3.42 million dollars and API-based services revenue 1.10 million dollars" font-family="IBM Plex Sans,sans-serif"><text class="sm" x="0" y="48" font-size="14">Furniture</text><rect class="sa" x="130" y="26" width="380" height="32" rx="7"/><text class="st" x="522" y="48" font-size="16" font-weight="600">$3.42M</text><text class="sm" x="0" y="116" font-size="14">API services</text><rect class="sb" x="130" y="94" width="122" height="32" rx="7"/><text class="st" x="264" y="116" font-size="16" font-weight="600">$1.10M</text><path class="sl" d="M130 156H600"/><text class="sm" x="130" y="184" font-size="13">Total revenues $4.52M. API revenue was first recognized in Q2 2026.</text></svg>
-<p class="cap">Source: Form 10-Q for the quarter ended June 30, 2026.</p></div>
-<div class="slide"><h3>AI platform milestones, 2026</h3>
-<svg viewBox="0 0 640 200" role="img" aria-label="Timeline of AI platform milestones in 2026" font-family="IBM Plex Sans,sans-serif"><path class="sl" d="M40 86H600"/><path class="sar flow" d="M40 86H600"/>
-<g text-anchor="middle"><circle class="sa" cx="60" cy="86" r="8"/><text class="st" x="60" y="56" font-size="14" font-weight="600">Mar 24</text><text class="sm" x="60" y="118" font-size="12">Board approves</text><text class="sm" x="60" y="134" font-size="12">AI expansion</text>
-<circle class="sa" cx="190" cy="86" r="8"/><text class="st" x="190" y="56" font-size="14" font-weight="600">Apr 6</text><text class="sm" x="190" y="118" font-size="12">XMax AI, Inc.</text><text class="sm" x="190" y="134" font-size="12">formation announced</text>
-<circle class="sb" cx="320" cy="86" r="8"/><text class="st" x="320" y="56" font-size="14" font-weight="600">Apr 30</text><text class="sm" x="320" y="118" font-size="12">Inference platform</text><text class="sm" x="320" y="134" font-size="12">launched</text>
-<circle class="sb" cx="450" cy="86" r="8"/><text class="st" x="450" y="56" font-size="14" font-weight="600">Jun 26</text><text class="sm" x="450" y="118" font-size="12">AI API contracts</text><text class="sm" x="450" y="134" font-size="12">announced</text>
-<circle class="sb" cx="580" cy="86" r="8"/><text class="st" x="580" y="56" font-size="14" font-weight="600">Aug 14</text><text class="sm" x="580" y="118" font-size="12">First API revenue</text><text class="sm" x="580" y="134" font-size="12">reported (Q2)</text></g></svg>
-<p class="cap">Sources: company press releases and SEC filings. The June 26 release described contracts of up to approximately US$25 million.</p></div>
-<div class="slide"><h3>How the XMax AI platform fits together</h3>
-<svg viewBox="0 0 640 200" role="img" aria-label="AI models connect through the XMax AI platform to enterprise customers" font-family="IBM Plex Sans,sans-serif">
-<rect class="sbox" x="10" y="44" width="160" height="110" rx="14"/><text class="st" x="90" y="94" font-size="16" font-weight="600" text-anchor="middle">AI models</text><text class="sm" x="90" y="118" font-size="12" text-anchor="middle">Model providers</text>
-<rect class="sbox" x="240" y="22" width="160" height="154" rx="14" style="stroke:var(--accent)"/><text class="st" x="320" y="70" font-size="16" font-weight="600" text-anchor="middle">XMax AI</text><text class="sm" x="320" y="98" font-size="12" text-anchor="middle">API platform</text><text class="sm" x="320" y="118" font-size="12" text-anchor="middle">Inference</text><text class="sm" x="320" y="138" font-size="12" text-anchor="middle">GPU services</text>
-<rect class="sbox" x="470" y="44" width="160" height="110" rx="14"/><text class="st" x="550" y="94" font-size="16" font-weight="600" text-anchor="middle">Enterprises</text><text class="sm" x="550" y="118" font-size="12" text-anchor="middle">API customers</text>
-<path class="sar flow" d="M174 99H236M404 99H466"/><path class="sar" d="M228 93l8 6-8 6M458 93l8 6-8 6"/></svg>
-<p class="cap">Simplified illustration. Expansion into GPU-as-a-Service was announced on June 26, 2026.</p></div>
-<div class="slide"><h3>Institutional holders, quarter ended June 30, 2026</h3>
-<svg viewBox="0 0 640 200" role="img" aria-label="74 institutional holders with 14.19 million shares, 21.87 percent of shares outstanding" font-family="IBM Plex Sans,sans-serif">
-<text class="st" x="0" y="64" font-size="48" font-weight="700" font-family="Sora,sans-serif">74</text><text class="sm" x="0" y="92" font-size="13">institutional holders</text>
-<text class="st" x="220" y="64" font-size="48" font-weight="700" font-family="Sora,sans-serif">14.19M</text><text class="sm" x="220" y="92" font-size="13">shares held</text>
-<text class="st" x="470" y="64" font-size="48" font-weight="700" font-family="Sora,sans-serif">21.9%</text><text class="sm" x="470" y="92" font-size="13">of shares outstanding</text>
-<rect x="0" y="130" width="640" height="14" rx="7" fill="var(--surface2)"/><rect class="sa" x="0" y="130" width="140" height="14" rx="7"/><text class="sm" x="0" y="176" font-size="12">57 holders increased or opened positions; 17 decreased or sold out.</text></svg>
-<p class="cap">Source: Nasdaq, compiled from SEC Form 13F filings.</p></div>
+<div class="slide" id="mix-slide"></div>
+<div class="slide" id="timeline-slide"></div>
+<div class="slide" id="business-slide"></div>
+<div class="slide" id="owners-slide"></div>
 </div>
 <div class="cnav"><span class="ccount" id="ccount">01 / 04</span><div class="dots" id="dts"></div><div class="arrows"><button id="pv" aria-label="Previous slide">←</button><button id="nx" aria-label="Next slide">→</button></div></div>
 </div>
@@ -377,13 +361,13 @@ html:not([lang="en"]) .lnote{display:block}
 <div class="view" data-view="news">
 <div class="phead"><div class="wrap"><div class="crumb"><a href="#overview" data-i="92">Home</a> / <span data-i="1">News &amp; Events</span></div><h1 data-i="1">News &amp; Events</h1></div></div>
 <section id="news"><div class="wrap rv">
-<div class="sh"><div><span class="no">01</span><h2 data-i="6">Press Releases</h2><p class="sub">Distributed through GlobeNewswire, newest first.</p></div></div>
+<div class="sh"><div><span class="no">01</span><h2 data-i="6">Press Releases</h2><p class="sub" id="news-source-note">Latest company press releases.</p></div></div>
 <div class="tl" id="tl"></div>
 <button class="btn" id="more" data-i="93">Show all releases</button>
 </div></section>
 <section id="events"><div class="wrap rv">
 <div class="sh"><div><span class="no">02</span><h2 data-i="94">Events</h2></div></div>
-<div class="card evc"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div><b data-i="78">No upcoming events have been announced.</b><p class="src" style="margin:4px 0 0">Earnings dates, conference calls and presentations will be listed here.</p></div></div>
+<div class="card evc"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div><b id="event-note">See company releases for announced events.</b><div id="event-entries"></div><p class="src" style="margin:4px 0 0"><a href="#news" data-i="6">Press Releases</a></p></div></div>
 </div></section>
 </div>
 
@@ -391,26 +375,26 @@ html:not([lang="en"]) .lnote{display:block}
 <div class="view" data-view="financials">
 <div class="phead"><div class="wrap"><div class="crumb"><a href="#overview" data-i="92">Home</a> / <span data-i="2">Financials</span></div><h1 data-i="41">Financial performance</h1></div></div>
 <section><div class="wrap rv">
-<div class="sh"><div><span class="no">01</span><h2 data-i="41">Financial performance</h2><p class="sub">Key figures from the company’s annual and quarterly reports. Amounts in U.S. dollars. <span class="live-tag" id="fnsrc"><span class="dot"></span>Snapshot</span></p></div>
+<div class="sh"><div><span class="no">01</span><h2 data-i="41">Financial performance</h2><p class="sub">Key figures from the company’s annual and quarterly reports. Amounts in U.S. dollars. <span class="live-tag" id="fnsrc"><span class="dot"></span>SEC</span></p></div>
 <div class="tabs" role="tablist" aria-label="Period"><button role="tab" aria-selected="true" data-p="q" data-i="42">Quarterly</button><button role="tab" aria-selected="false" data-p="a" data-i="43">Annual</button></div></div>
 <div class="kpis">
-<div class="card spot kpi"><span class="tag" id="k-rev-t">H1 2026</span><span class="l" data-i="44">Total revenues</span><b class="cntup" id="k-rev" data-v="4.52" data-d="2">$4.52M</b><span class="d" id="k-rev-d">vs $5.19M in H1 2025</span></div>
-<div class="card spot kpi"><span class="tag">H1 2026</span><span class="l" data-i="45">API-based services revenue</span><b class="cntup" data-v="1.10" data-d="2">$1.10M</b><span class="d">First recognized in Q2 2026</span></div>
-<div class="card spot kpi"><span class="tag" id="k-cash-t">JUN 30</span><span class="l" data-i="46">Cash and cash equivalents</span><b class="cntup" id="k-cash" data-v="34.6" data-d="1">$34.6M</b><span class="d" id="k-cash-d">$6.7M at Dec 31, 2025</span></div>
-<div class="card spot kpi"><span class="tag" id="k-assets-t">JUN 30</span><span class="l" data-i="47">Total assets</span><b class="cntup" id="k-assets" data-v="121.1" data-d="1">$121.1M</b><span class="d" id="k-assets-d">$35.5M at Dec 31, 2025</span></div>
+<div class="card spot kpi"><span class="tag" id="k-rev-t">—</span><span class="l" data-i="44">Total revenues</span><b id="k-rev">—</b><span class="d" id="k-rev-d"></span></div>
+<div class="card spot kpi"><span class="tag" id="k-api-t">—</span><span class="l" data-i="45">API-based services revenue</span><b id="k-api">—</b><span class="d" id="k-api-d"></span></div>
+<div class="card spot kpi"><span class="tag" id="k-cash-t">—</span><span class="l" data-i="46">Cash and cash equivalents</span><b id="k-cash">—</b><span class="d" id="k-cash-d"></span></div>
+<div class="card spot kpi"><span class="tag" id="k-assets-t">—</span><span class="l" data-i="47">Total assets</span><b id="k-assets">—</b><span class="d" id="k-assets-d"></span></div>
 </div>
 <div class="fin">
 <div class="card chart"><h3 id="ctitle">Quarterly revenue</h3><span class="cs" id="csub"></span><div id="chart"></div></div>
 <div class="card"><div class="tbl"><table id="ftable"></table></div></div>
 </div>
-<p class="src">Sources: Form 10-K for the year ended December 31, 2025; Forms 10-Q for Q1 and Q2 2026; Q3 2025 results release. Q4 2025 is derived as full year less the first nine months. Net income for Q2 2026 includes a $42.1M non-cash, non-operating unrealized gain on fund investments. Before 2026 the company operated mainly as a furniture business under the name Nova LifeStyle, Inc.</p>
+<p class="src" id="financial-source"></p>
 </div></section>
 <section id="results"><div class="wrap rv">
 <div class="sh"><div><span class="no">02</span><h2 data-i="8">Quarterly &amp; Annual Results</h2></div></div>
 <div class="card"><div class="tbl"><table><thead><tr><th>PERIOD</th><th>REPORT</th><th>PRESS RELEASE</th></tr></thead><tbody id="rbody"></tbody></table></div></div>
 </div></section>
 <section id="filings"><div class="wrap rv">
-<div class="sh"><div><span class="no">03</span><h2 data-i="9">SEC Filings</h2><p class="sub">The SEC EDGAR database is the authoritative source (CIK 0001473334). <span class="live-tag" id="fsrc"><span class="dot"></span>Snapshot</span></p></div>
+<div class="sh"><div><span class="no">03</span><h2 data-i="9">SEC Filings</h2><p class="sub">The SEC EDGAR database is the authoritative source (CIK 0001473334). <span class="live-tag" id="fsrc"><span class="dot"></span>SEC</span></p></div>
 <a class="btn" href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;CIK=0001473334&amp;type=&amp;dateb=&amp;owner=include&amp;count=40">EDGAR ↗</a></div>
 <div class="fbar">
 <div class="chips" id="chips"><button aria-pressed="true" data-c="all" data-i="58">All</button><button aria-pressed="false" data-c="per" data-i="68">Annual &amp; quarterly</button><button aria-pressed="false" data-c="cur" data-i="69">Current reports</button><button aria-pressed="false" data-c="prx" data-i="70">Proxy</button><button aria-pressed="false" data-c="own" data-i="71">Ownership</button></div>
@@ -429,27 +413,27 @@ html:not([lang="en"]) .lnote{display:block}
 <div class="two">
 <div class="panel"><div class="ph-top"><b class="grad">XMAX</b><span>Nasdaq Capital Market · USD</span></div>
 <div class="quote"><div class="row"><strong class="px">—.——</strong><span class="chg pxc"></span></div><small><span data-i="24">Delayed quote</span><span class="badge pxb" data-i="25">Live at launch</span><span class="pxt"></span></small></div>
-<div class="stat"><span data-i="26">Shares outstanding</span><em>64,875,626</em></div><div class="stat"><span data-i="27">As of</span><em>Sep 15, 2026</em></div></div>
-<div class="card" style="padding:24px"><div class="stat"><span>Exchange</span><em>Nasdaq Capital Market</em></div><div class="stat"><span>Ticker</span><em>XMAX</em></div><div class="stat"><span>Former ticker</span><em>XWIN (until May 18, 2026)</em></div><div class="stat"><span>SEC CIK</span><em>0001473334</em></div><div class="stat"><span data-i="30">Fiscal year end</span><em>December 31</em></div><div class="stat"><span>Index membership</span><em>Russell 3000 (from Jun 2026)</em></div></div>
+<div class="stat"><span class="issuer-share-label">Shares outstanding</span><em class="issuer-shares">—</em></div><div class="stat"><span data-i="27">As of</span><em class="issuer-date">—</em></div></div>
+<div class="card" style="padding:24px"><div class="stat"><span>Exchange</span><em>Nasdaq Capital Market</em></div><div class="stat"><span>Ticker</span><em>XMAX</em></div><div class="stat"><span>Former ticker</span><em>XWIN (until May 18, 2026)</em></div><div class="stat"><span>SEC CIK</span><em>0001473334</em></div><div class="stat"><span data-i="30">Fiscal year end</span><em class="issuer-fye">—</em></div><div class="stat"><span>Index membership</span><em id="index-membership">Russell 3000 (from Jun 2026)</em></div></div>
 </div>
 <div class="card tvw" id="tvw" aria-label="XMAX price chart"></div>
 </div></section>
 <section id="ownership"><div class="wrap rv">
-<div class="sh"><div><span class="no">02</span><h2 data-i="11">Institutional Ownership</h2><p class="sub">SEC Form 13F positions for the quarter ended June 30, 2026, with changes from the prior filing.</p></div></div>
+<div class="sh"><div><span class="no">02</span><h2 data-i="11">Institutional Ownership</h2><p class="sub" id="ownership-period"></p></div></div>
 <div class="osum">
-<div class="card spot kpi"><span class="l" data-i="50">Institutional ownership</span><b class="cntup" data-v="21.87" data-d="2" data-suf="%">21.87%</b><span class="d">of 64.9M shares</span></div>
-<div class="card spot kpi"><span class="l" data-i="51">Institutional holders</span><b class="cntup" data-v="74" data-d="0" data-suf="">74</b><span class="d">13F filers</span></div>
-<div class="card spot kpi"><span class="l" data-i="52">Total shares held</span><b class="cntup" data-v="14.19" data-d="2" data-suf="M">14.19M</b><span class="d">14,186,158 shares</span></div>
-<div class="card spot kpi"><span class="l" data-i="53">Total value of holdings</span><b class="cntup" data-v="124" data-d="0" data-pre="$" data-suf="M">$124M</b><span class="d">Nasdaq valuation</span></div>
+<div class="card spot kpi"><span class="l" data-i="50">Institutional ownership</span><b id="own-percent">—</b><span class="d" id="own-denominator"></span></div>
+<div class="card spot kpi"><span class="l" data-i="51">Institutional holders</span><b id="own-count">—</b><span class="d">13F</span></div>
+<div class="card spot kpi"><span class="l" data-i="52">Total shares held</span><b id="own-shares">—</b></div>
+<div class="card spot kpi"><span class="l" data-i="53">Total value of holdings</span><b id="own-value">—</b><span class="d" id="own-value-note"></span></div>
 </div>
 <div class="oviz">
 <div class="card donut">
-<svg viewBox="0 0 220 220" role="img" aria-label="Institutional holders own 21.87 percent of shares outstanding">
+<svg viewBox="0 0 220 220" role="img" aria-labelledby="own-donut-value own-donut-caption">
 <defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient></defs>
 <circle cx="110" cy="110" r="86" fill="none" stroke="var(--surface2)" stroke-width="22"/>
 <circle id="darc" cx="110" cy="110" r="86" fill="none" stroke="url(#dg)" stroke-width="22" stroke-linecap="round" stroke-dasharray="0 540.4" transform="rotate(-90 110 110)" style="transition:stroke-dasharray 1.6s cubic-bezier(.2,.7,.2,1)"/>
-<text x="110" y="106" text-anchor="middle" class="st" font-family="Sora,sans-serif" font-size="32" font-weight="700">21.87%</text>
-<text x="110" y="130" text-anchor="middle" class="sm" font-size="12" font-family="IBM Plex Sans,sans-serif">13F institutions</text></svg>
+<text id="own-donut-value" x="110" y="106" text-anchor="middle" class="st" font-family="Sora,sans-serif" font-size="32" font-weight="700">—</text>
+<text id="own-donut-caption" x="110" y="130" text-anchor="middle" class="sm" font-size="12" font-family="IBM Plex Sans,sans-serif">13F institutions</text></svg>
 <div class="act" id="act"></div>
 </div>
 <div class="card top10"><h3 data-i="59">Top 10 holders</h3><div id="top10"></div></div>
@@ -461,7 +445,7 @@ html:not([lang="en"]) .lnote{display:block}
 <div class="card"><div class="tbl"><table><thead><tr>
 <th class="sort" data-k="0" data-i="61">Holder</th><th class="sort" data-k="1" data-i="62">Date</th><th class="sort n desc" data-k="2" data-i="63">Shares held</th><th class="sort n" data-k="3" data-i="64">Change</th><th class="sort n" data-k="4">%</th><th class="sort n" data-k="5" data-i="65">Value ($000)</th><th class="sort n" data-k="2" data-i="66">% outstanding</th></tr></thead><tbody id="obody"></tbody></table></div>
 <div class="pager"><div class="pinfo"><span data-i="67">Show</span> <select id="ps"><option>10</option><option selected>25</option><option>50</option><option value="999">All</option></select></div><div class="pg" id="pg"></div><div class="pinfo" id="pinfo"></div></div></div>
-<p class="src">Source: Nasdaq, compiled from SEC Form 13F filings (most positions as of June 30, 2026; some as of September 30, 2026 or December 31, 2025, as shown). Form 13F is filed by institutional managers with over $100 million in qualifying assets within 45 days after each quarter end, so data are not real-time. Percentages use 64,875,626 shares outstanding at September 15, 2026. BlackRock, Inc. also reported 7.0% beneficial ownership on Schedule 13G filed July 30, 2026.</p>
+<p class="src" id="ownership-source"></p>
 </div></section>
 </div>
 
@@ -486,7 +470,7 @@ html:not([lang="en"]) .lnote{display:block}
 <div class="sh"><div><span class="no">03</span><h2 data-i="15">IR Contact</h2></div></div>
 <div class="ct">
 <div class="card spot"><h3 data-i="15">IR Contact</h3>
-<div class="cl"><div><span data-i="87">Email</span><span style="text-align:end"><a href="mailto:IR@XMax.com">IR@XMax.com</a><br><a href="mailto:XmaxIR@icrinc.com">XmaxIR@icrinc.com</a></span></div><div><span data-i="88">Address</span><em style="font-style:normal;text-align:end">6565 E. Washington Blvd., Commerce, CA 90040</em></div><div><span>Ticker</span><em style="font-style:normal">NASDAQ: XMAX</em></div></div></div>
+<div class="cl"><div><span data-i="87">Email</span><span id="ir-email" style="text-align:end"><a href="mailto:IR@XMax.com">IR@XMax.com</a><br><a href="mailto:XmaxIR@icrinc.com">XmaxIR@icrinc.com</a></span></div><div><span data-i="88">Address</span><em style="font-style:normal;text-align:end">6565 E. Washington Blvd., Commerce, CA 90040</em></div><div><span>Ticker</span><em style="font-style:normal">NASDAQ: XMAX</em></div></div></div>
 <div class="card spot"><h3 data-i="89">Email alerts</h3><p class="sub" style="margin:0">Press releases and SEC filing notifications by email.</p><div class="btns"><a class="btn p" href="https://www.xmax.com/page/3.html" data-i="90">Subscribe on xmax.com</a></div></div>
 </div>
 </div></section>
@@ -502,7 +486,7 @@ html:not([lang="en"]) .lnote{display:block}
 <div><h4>XMax</h4><a href="https://www.xmax.com">xmax.com ↗</a><a href="https://ai.xmax.com/">ai.xmax.com ↗</a><a href="#contact" data-i="15">IR Contact</a></div>
 </div>
 <div class="legal"><p><b>Forward-looking statements.</b> This site may contain forward-looking statements, including statements about the AI business, contracts and investments. Actual results may differ materially because of risks described in the company’s filings with the SEC, including its Form 10-K and Form 10-Q. The company undertakes no obligation to update them except as required by law. Nothing on this site is an offer to sell or a solicitation of an offer to buy securities, or investment advice. Other companies use similar names and logos, including xmax.ai; they are not affiliated with XMax Inc.</p>
-<p>© 2026 XMax Inc. This site summarizes public information. In any conflict, the SEC filings control.</p></div>
+<p><span id="copyright"></span></p></div>
 </div></footer>
 
 <button id="top-btn" aria-label="Back to top"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="none" stroke="var(--line)" stroke-width="2"/><circle id="ring" cx="24" cy="24" r="22" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="138.2" stroke-dashoffset="138.2" transform="rotate(-90 24 24)"/></svg>↑</button>
@@ -540,7 +524,7 @@ var nm=LANGS.filter(function(x){return x[0]===l})[0];$('#lbtn').textContent=nm?n
 $$('#lmenu button').forEach(function(b){b.setAttribute('aria-current',b.dataset.l===l)});
 try{localStorage.setItem('xmax-lang',l)}catch(e){}
 words=[t(20),t(21),t(22),t(23)];wi=0;ci=0;del=false;if(RM)$('#typed').textContent=words[0];
-mk();rf();rn();if($('#chart').innerHTML)setP(curP);renderOwn();renderDocs();if(FLIVE)kpiRender();if(lastPx!=null)loadQuote();if(typeof tvDone!=='undefined'&&tvDone){tvDone=false;if(document.querySelector('.view.on[data-view="stock"]'))loadTV()}buildMnav();buildQL();buildFaqCats();rq();oTabs();tz(document.body);}
+mk();rf();rn();if($('#chart').innerHTML)setP(curP);renderDocs();kpiRender();renderReports();renderHighlights();rebuildOwnership();if(lastPx!=null)loadQuote();if(typeof tvDone!=='undefined'&&tvDone){tvDone=false;if(document.querySelector('.view.on[data-view="stock"]'))loadTV()}buildMnav();buildQL();buildFaqCats();rq();oTabs();tz(document.body);}
 $('#lmenu').innerHTML=LANGS.map(function(x){return '<button role="menuitem" data-l="'+x[0]+'" lang="'+x[0]+'">'+x[1]+'</button>'}).join('');
 $('#lbtn').onclick=function(e){e.stopPropagation();var m=$('#lmenu'),o=m.classList.toggle('open');this.setAttribute('aria-expanded',o)};
 $$('#lmenu button').forEach(function(b){b.onclick=function(){applyLang(b.dataset.l);$('#lmenu').classList.remove('open')}});
@@ -622,11 +606,11 @@ function cat(f){f=f.toUpperCase();if(/^10-[KQ]/.test(f))return 'per';if(/^8-K/.t
 function fd(s){if(!s)return '';var d=new Date(s+'T12:00:00Z');return d.toLocaleDateString(L==='en'?'en-US':L,{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}
 function pc(f){var c=cat(f);return c==='cur'?'k8':c==='per'?'q':c==='prx'?'px':''}
 var fcat='all';
-function rf(){var q=$('#q').value.trim().toLowerCase(),rows=F.filter(function(r){return (fcat==='all'||cat(r[1])===fcat)&&(!q||(r[1]+' '+r[2]+' '+r[0]).toLowerCase().indexOf(q)>=0)});
-$('#fbody').innerHTML=rows.map(function(r){return '<tr><td class="mono" style="white-space:nowrap;font-size:13.5px">'+fd(r[0])+'</td><td><span class="pill '+pc(r[1])+'">'+r[1]+'</span></td><td>'+r[2]+'</td><td style="color:var(--muted);white-space:nowrap">'+fd(r[3])+'</td><td class="n"><a class="go" href="'+(r[4]||EDGAR)+'">'+(r[4]?'View ↗':'EDGAR ↗')+'</a></td></tr>'}).join('');
+function rf(){var q=$('#q').value.trim().toLowerCase(),rows=F.filter(function(r){return (fcat==='all'||cat(r[1])===fcat)&&(!q||(r[1]+' '+escH(r[2])+' '+r[0]).toLowerCase().indexOf(q)>=0)});
+$('#fbody').innerHTML=rows.map(function(r){return '<tr><td class="mono" style="white-space:nowrap;font-size:13.5px">'+fd(r[0])+'</td><td><span class="pill '+pc(r[1])+'">'+r[1]+'</span></td><td>'+escH(r[2])+'</td><td style="color:var(--muted);white-space:nowrap">'+fd(r[3])+'</td><td class="n"><a class="go" href="'+escH(safeU(r[4])||EDGAR)+'">'+(r[4]?'View ↗':'EDGAR ↗')+'</a></td></tr>'}).join('');
 $('#fempty').hidden=rows.length>0;$('#fc').textContent=rows.length+' / '+F.length;
-var mq=F.slice(0,10).map(function(r){return '<span><b>'+r[1]+'</b><a href="'+(r[4]||EDGAR)+'">'+fd(r[0])+' · '+r[2]+'</a></span>'}).join('');$('#mqt').innerHTML=mq+mq;
-$('#ovfil').innerHTML=F.slice(0,5).map(function(r){return '<a class="li" href="'+(r[4]||EDGAR)+'"><span class="lm">'+r[1]+' · '+fd(r[0])+'</span><span class="lt">'+r[2]+'</span></a>'}).join('');}
+var mq=F.slice(0,10).map(function(r){return '<span><b>'+r[1]+'</b><a href="'+escH(safeU(r[4])||EDGAR)+'">'+fd(r[0])+' · '+escH(r[2])+'</a></span>'}).join('');$('#mqt').innerHTML=mq+mq;
+$('#ovfil').innerHTML=F.slice(0,5).map(function(r){return '<a class="li" href="'+escH(safeU(r[4])||EDGAR)+'"><span class="lm">'+r[1]+' · '+fd(r[0])+'</span><span class="lt">'+escH(r[2])+'</span></a>'}).join('');}
 $$('#chips button').forEach(function(b){b.onclick=function(){fcat=b.dataset.c;$$('#chips button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});rf()}});
 $('#q').addEventListener('input',rf);
 
@@ -646,22 +630,54 @@ var N=[['2026-10-09','XMax to acquire Hexa Creation, developer of 1200V vertical
 ['2026-04-06','XMax announces formation of XMax AI Inc. to execute AI expansion strategy',NW+'2026/04/06/3268739/37029/en/xmax-announces-formation-of-xmax-ai-inc-to-execute-ai-expansion-strategy.html','AI'],
 ['2026-03-24','XMax announces strategic expansion into artificial intelligence to drive growth and diversification',NW+'2026/03/24/3261791/37029/en/XMax-Announces-Strategic-Expansion-Into-Artificial-Intelligence-to-Drive-Growth-and-Diversification.html','AI']];
 function nt(n){if(L==='zh-Hans'&&n[5])return n[5];if(L==='zh-Hant'&&(n[6]||n[5]))return n[6]||n[5];return n[1]}
-function nl(n){var m=/news-release\/\d{4}\/\d{2}\/\d{2}\/(\d+)\//.exec(n[2]),id=n[4]||(m&&m[1]);if(!id||!/^https?:$/.test(location.protocol))return n[2];return '/news/'+id+(L!=='en'?'?lang='+L:'')}
-var shown=7;function rn(){$('#tl').innerHTML=N.slice(0,shown).map(function(n){return '<div class="ti"><time>'+fd(n[0])+'</time> <span>· <span>'+n[3]+'</span></span><a href="'+nl(n)+'" target="_blank" rel="noopener">'+escH(nt(n))+'</a></div>'}).join('');$('#more').hidden=shown>=N.length;
-$('#ovnews').innerHTML=N.slice(0,5).map(function(n){return '<a class="li" href="'+nl(n)+'" target="_blank" rel="noopener"><span class="lm">'+fd(n[0])+' · <span>'+n[3]+'</span></span><span class="lt">'+escH(nt(n))+'</span></a>'}).join('')}
-$('#more').onclick=function(){shown=N.length;rn()};
-var R=[['Q2 2026',A+'000149315226038444/form10-q.htm','10-Q',''],['Q1 2026',A+'000149315226023861/form10-q.htm','10-Q',N[6][2]],['FY 2025','','10-K',''],['Q3 2025','','10-Q','']];
-$('#rbody').innerHTML=R.map(function(r){return '<tr><td class="mono">'+r[0]+'</td><td><a class="go" href="'+(r[1]||EDGAR)+'"><span class="pill q">'+r[2]+'</span> '+(r[1]?'View ↗':'EDGAR ↗')+'</a></td><td>'+(r[3]?'<a class="go" href="'+r[3]+'">GlobeNewswire ↗</a>':'<span style="color:var(--muted)">—</span>')+'</td></tr>'}).join('');
+function nl(n){var m=/news-release\/\d{4}\/\d{2}\/\d{2}\/(\d+)\//.exec(n[2]),id=n[4]||(m&&m[1]);if(!id||!/^https?:$/.test(location.protocol))return safeU(n[2])||'#news';return '/news/'+encodeURIComponent(id)+(L!=='en'?'?lang='+L:'')}
+var shown=7;function rn(){$('#tl').innerHTML=N.slice(0,shown).map(function(n){return '<div class="ti"><time>'+fd(n[0])+'</time> <span>· <span>'+escH(n[3])+'</span></span><a href="'+escH(nl(n))+'" target="_blank" rel="noopener">'+escH(nt(n))+'</a></div>'}).join('');$('#more').hidden=shown>=N.length;
+$('#ovnews').innerHTML=N.slice(0,5).map(function(n){return '<a class="li" href="'+escH(nl(n))+'" target="_blank" rel="noopener"><span class="lm">'+fd(n[0])+' · <span>'+escH(n[3])+'</span></span><span class="lt">'+escH(nt(n))+'</span></a>'}).join('')}
+$('#more').onclick=function(){shown=Infinity;rn()};
+var reports=[];
+function displayPeriod(r){var y=Number(r.period.slice(0,4)),m=Number(r.period.slice(5,7));return /^10-K/.test(r.form)?fyLab(y):qLab(y,Math.ceil(m/3))}
+function earningsPeriod(title){
+  var en=title.match(/\b(?:(preliminary|unaudited)\s+)?(?:fiscal\s+)?(first|second|third|fourth|q[1-4]|full[- ]year|fiscal year|year)(?:\s+quarter)?\s+(20\d{2})\b/i)
+    || title.match(/\b(20\d{2})\s+(?:(preliminary)\s+)?(?:fiscal\s+)?(first|second|third|fourth|q[1-4]|full[- ]year|fiscal year)(?:\s+quarter)?\b/i)?.map(function(v,i,a){return i===1?a[2]:i===2?a[3]:i===3?a[1]:v});
+  if(!/results|earnings/i.test(title))return null;
+  if(!en){
+    var ended=title.match(/\b(quarter|(?:fiscal )?year)\s+ended\s+([A-Z][a-z]+\.?\s+\d{1,2},?\s+20\d{2})/i);
+    if(ended){
+      var date=new Date(ended[2]+' UTC');
+      if(!Number.isNaN(+date))return {y:date.getUTCFullYear(),q:/^quarter$/i.test(ended[1])?Math.ceil((date.getUTCMonth()+1)/3):0,preliminary:/preliminary/i.test(title)};
+    }
+    return null;
+  }
+  var label=en[2].toLowerCase(),q=({first:1,second:2,third:3,fourth:4,q1:1,q2:2,q3:3,q4:4})[label];
+  if(/full[- ]year|fiscal year|fourth.+(?:and|&).+year/i.test(title) || !q)q=0;
+  return {y:Number(en[3]),q:q,preliminary:/preliminary/i.test(title)};
+}
+function matchEarnings(r){
+  var year=Number(r.period.slice(0,4)),q=/^10-K/.test(r.form)?0:Math.ceil(Number(r.period.slice(5,7))/3);
+  var explicit=N.find(function(n){return n[7]===r.period&&!/\bpreliminary\b/i.test(n[1])});
+  if(explicit)return explicit;
+  return N.map(function(n){return {item:n,period:earningsPeriod(n[1])}}).filter(function(x){
+    return x.period&&x.period.y===year&&x.period.q===q&&!x.period.preliminary;
+  }).sort(function(a,b){return Math.abs(Date.parse(a.item[0])-Date.parse(r.date))-Math.abs(Date.parse(b.item[0])-Date.parse(r.date))})[0]?.item;
+}
+function renderReports(){
+  var newest=reports[0], caption=$('#hero-form-label');
+  caption.textContent=ui('Latest financial report','最新财务报告','最新財務報告');
+  $('#hero-report').textContent=newest?displayPeriod(newest)+' · '+newest.form:'—';
+  $('#rbody').innerHTML=reports.map(function(r){
+    var news=matchEarnings(r), amend=(r.amendments||[]).map(function(a){return '<a class="go" href="'+escH(safeU(a.url))+'">'+escH(a.form)+' ↗</a>'}).join(' ');
+    return '<tr><td class="mono">'+escH(displayPeriod(r))+'</td><td><a class="go" href="'+escH(safeU(r.url))+'"><span class="pill q">'+escH(r.form)+'</span> '+ui('View','查看','查看')+' ↗</a> '+amend+'</td><td>'+(news?'<a class="go" href="'+escH(nl(news))+'">'+ui('Press release','新闻稿','新聞稿')+' ↗</a>':'<span class="muted">—</span>')+'</td></tr>';
+  }).join('')||'<tr><td colspan="3" class="empty">—</td></tr>';
+}
 
 /* ===== quick links ===== */
 function buildQL(){var Q=[['financials',41,'M3 20V10M9 20V4M15 20v-7M21 20V8'],['filings',9,'M6 2h9l5 5v15H6zM14 2v6h6'],['ownership',11,'M12 3a9 9 0 1 0 9 9h-9z'],['news',6,'M4 5h16v14H4zM8 9h8M8 13h5'],['presentations',13,'M3 4h18v12H3zM8 21h8M12 16v5'],['governance',12,'M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z']];
 $('#ql').innerHTML=Q.map(function(q){return '<a class="card spot qc" href="#'+q[0]+'"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"><path d="'+q[2]+'"/></svg></span><span>'+t(q[1])+'</span><i>→</i></a>'}).join('');spot()}
 
 /* ===== financial chart + table (static snapshot, replaced by live SEC XBRL data when available) ===== */
-var FD={q:[[2025,1,2.64,-0.34,0],[2025,2,2.56,-0.29,0],[2025,3,9.76,-1.13,0],[2025,4,1.76,-1.66,1],[2026,1,1.78,0.19,0],[2026,2,2.74,32.43,0]],
-a:[[2024,9.69,-5.56,0.16,9.92],[2025,16.72,-3.42,6.71,35.55]],
-lt:{end:'2026-06-30',y:2026,months:6,rev:4.52,revPrior:5.19,ni:32.62,cash:34.63,cashPrevYE:6.71,assets:121.08,assetsPrevYE:35.55}};
-var FLIVE=false;
+var FD={q:[],a:[],lt:{},issuer:{}};
+var financialState=null;
+function ui(en,zh,zht){return L==='zh-Hans'?zh:L==='zh-Hant'?(zht||zh):en}
 function isZh(){return L==='zh-Hans'||L==='zh-Hant'}
 var QN=['一','二','三','四'];
 function qLab(y,q,d){return (isZh()?y+'年第'+QN[q-1]+'季度':'Q'+q+' '+y)+(d?'*':'')}
@@ -671,22 +687,40 @@ function ytdLab(y,m){if(m>=12)return fyLab(y);if(isZh())return y+'年'+(m<=3?'�
 function mny(v){return v==null?'—':(v<0?'($'+Math.abs(v).toFixed(2)+'M)':'$'+v.toFixed(2)+'M')}
 function dLab(s){var d=new Date(s+'T12:00:00Z');return isZh()?(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日':d.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).toUpperCase()}
 function dLong(s){var d=new Date(s+'T12:00:00Z');return isZh()?d.getUTCFullYear()+'年'+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})}
-function ytdCol(){return FD.lt.months<12}
+function ytdCol(){return FD.lt.months>0&&FD.lt.months<12&&FD.lt.rev!=null}
 function buildQ(){return {l:FD.q.map(function(r){return qShort(r[0],r[1],r[4])}),v:FD.q.map(function(r){return r[2]})}}
 function buildY(){var l=FD.a.map(function(r){return fyLab(r[0])}),v=FD.a.map(function(r){return r[1]});if(ytdCol()){l.push(ytdLab(FD.lt.y,FD.lt.months));v.push(FD.lt.rev)}return {l:l,v:v}}
 function buildTQ(){return '<thead><tr><th>QUARTER</th><th class="n">REVENUE</th><th class="n">NET INCOME (LOSS)</th></tr></thead><tbody>'+FD.q.slice().reverse().map(function(r){return '<tr><td>'+qLab(r[0],r[1],r[4])+'</td><td class="n">'+mny(r[2])+'</td><td class="n '+(r[3]<0?'neg':'pos')+'">'+mny(r[3])+'</td></tr>'}).join('')+'</tbody>'}
 function buildTA(){var cols=FD.a.map(function(r){return fyLab(r[0])});if(ytdCol())cols.push(ytdLab(FD.lt.y,FD.lt.months));
 var rows=[['Total revenues',1,'rev'],['Net income (loss)',2,'ni'],['Cash, period end',3,'cash'],['Total assets, period end',4,'assets']];
-return '<thead><tr><th>METRIC</th>'+cols.map(function(c){return '<th class="n">'+c+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){var cells=FD.a.map(function(a){return a[r[1]]});if(ytdCol())cells.push(FD.lt[r[2]]);return '<tr><td>'+r[0]+'</td>'+cells.map(function(v){return '<td class="n'+(v<0?' neg':'')+'">'+mny(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>'}
+return '<thead><tr><th>METRIC</th>'+cols.map(function(c){return '<th class="n">'+c+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){var cells=FD.a.map(function(a){return a[r[1]]});if(ytdCol())cells.push(FD.lt[r[2]]);return '<tr><td>'+escH(r[0])+'</td>'+cells.map(function(v){return '<td class="n'+(v<0?' neg':'')+'">'+mny(v)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody>'}
 function csubText(p){var anyD=FD.q.some(function(r){return r[4]}),u=isZh()?'百万美元':'US$ M';
-if(p==='q'){var f=FD.q[0],l=FD.q[FD.q.length-1];return qLab(f[0],f[1])+' – '+qLab(l[0],l[1])+' · '+u+(anyD?(isZh()?' · *为推算值':' · *derived'):'')}
-var y=buildY().l;return y[0]+' – '+y[y.length-1]+' · '+u}
-function kpiRender(){var lt=FD.lt,z=isZh();function set(id,v,d){var e=$('#'+id);if(!e)return;e.dataset.v=v;e.textContent='$'+v.toFixed(d)+'M'}
-if(lt.rev!=null){set('k-rev',lt.rev,2);$('#k-rev-t').textContent=z?ytdLab(lt.y,lt.months):ytdLab(lt.y,lt.months).toUpperCase();$('#k-rev-d').textContent=lt.revPrior!=null?(z?ytdLab(lt.y-1,lt.months)+'为 '+mny(lt.revPrior):'vs '+mny(lt.revPrior)+' in '+ytdLab(lt.y-1,lt.months)):''}
-if(lt.cash!=null){set('k-cash',lt.cash,1);$('#k-cash-t').textContent=dLab(lt.end);$('#k-cash-d').textContent=lt.cashPrevYE!=null?(z?dLong((lt.y-1)+'-12-31')+'为 $'+lt.cashPrevYE.toFixed(1)+'M':'$'+lt.cashPrevYE.toFixed(1)+'M at '+dLong((lt.y-1)+'-12-31')):''}
-if(lt.assets!=null){set('k-assets',lt.assets,1);$('#k-assets-t').textContent=dLab(lt.end);$('#k-assets-d').textContent=lt.assetsPrevYE!=null?(z?dLong((lt.y-1)+'-12-31')+'为 $'+lt.assetsPrevYE.toFixed(1)+'M':'$'+lt.assetsPrevYE.toFixed(1)+'M at '+dLong((lt.y-1)+'-12-31')):''}}
+if(p==='q'){var f=FD.q[0],l=FD.q[FD.q.length-1];return !f?'':qLab(f[0],f[1])+' – '+qLab(l[0],l[1])+' · '+u+(anyD?(isZh()?' · *为推算值':' · *derived'):'')}
+var y=buildY().l;return y.length?y[0]+' – '+y[y.length-1]+' · '+u:''}
+function kpiRender(){
+  var lt=FD.lt,issuer=FD.issuer||{},span=lt.end?(lt.months?ytdLab(lt.y,lt.months):dLong(lt.end)):'—';
+  function money(id,value,digits){
+    $('#'+id).textContent=Number.isFinite(value)?'$'+value.toFixed(digits)+'M':'—';
+  }
+  money('k-rev',lt.rev,2); money('k-api',lt.mix?.api==null?null:lt.mix.api/1e6,2);
+  money('k-cash',lt.cash,1); money('k-assets',lt.assets,1);
+  $('#k-rev-t').textContent=span; $('#k-api-t').textContent=span;
+  $('#k-cash-t').textContent=lt.end?dLab(lt.end):'—'; $('#k-assets-t').textContent=$('#k-cash-t').textContent;
+  $('#k-rev-d').textContent=lt.revPrior!=null?ui('Prior-year period: ','去年同期为 ','去年同期為 ')+mny(lt.revPrior):'';
+  $('#k-api-d').textContent=lt.mix?.api!=null?ui((lt.mix.api/lt.mix.total*100).toFixed(1)+'% of revenue','占总收入 '+(lt.mix.api/lt.mix.total*100).toFixed(1)+'%','占總收入 '+(lt.mix.api/lt.mix.total*100).toFixed(1)+'%'):(lt.end?ui('Breakdown not available for this period','该期间暂无可核对的分项数据','該期間暫無可核對的分項資料'):'');
+  $('#k-cash-d').textContent=lt.cashPrevYE==null?'':ui('Prior year-end: ','上年末为 ','上年末為 ')+mny(lt.cashPrevYE);
+  $('#k-assets-d').textContent=lt.assetsPrevYE==null?'':ui('Prior year-end: ','上年末为 ','上年末為 ')+mny(lt.assetsPrevYE);
+  var source=$('#financial-source'),badge=$('#fnsrc'),form=lt.form||'SEC';
+  badge.innerHTML='<span class="dot'+(financialState&&!financialState.stale?' open':'')+'"></span>'+escH((lt.manual?ui('IR · Verified source','IR 补录 · 见披露原文','IR 補錄 · 見披露原文'):financialState?.stale?'SEC · '+ui('Last available','最近可用','最近可用'):'SEC XBRL')+(lt.filed?' · '+form+' '+lt.filed:''));
+  source.innerHTML=lt.url?ui('Source: ','来源：','來源：')+'<a href="'+escH(safeU(lt.url))+'">'+escH(form+' · '+dLong(lt.end))+' ↗</a>':'';
+  if(FD.q.some(function(r){return r[4]}))source.append(' '+ui('* Figures derived from the difference between successive year-to-date periods.','* 由相邻两期累计数据相减推算。','* 由相鄰兩期累計資料相減推算。'));
+  $$('.issuer-share-label').forEach(function(e){e.textContent=ui(t(26),'已发行在外股数','已發行在外股數')});
+  $$('.issuer-shares').forEach(function(e){e.textContent=issuer.shares?issuer.shares.toLocaleString(L):'—'});
+  $$('.issuer-date').forEach(function(e){e.textContent=issuer.sharesDate?dLong(issuer.sharesDate):'—'});
+  $$('.issuer-fye').forEach(function(e){e.textContent=/^\d{4}$/.test(issuer.fiscalYearEnd||'')?dLab('2000-'+issuer.fiscalYearEnd.slice(0,2)+'-'+issuer.fiscalYearEnd.slice(2)):'—'});
+}
 var tip=$('#tip'),curP='q';
-function chart(Dt){var w=600,h=260,pb=34,pt=16,mx=Math.ceil(Math.max.apply(0,Dt.v)/5)*5,n=Dt.v.length,gap=(w-40)/n,bw=Math.min(64,gap*.55);
+function chart(Dt){var w=600,h=260,pb=34,pt=16,mx=Math.max(5,Math.ceil(Math.max.apply(0,Dt.v)/5)*5),n=Dt.v.length,gap=(w-40)/n,bw=Math.min(64,gap*.55);
 var s='<svg viewBox="0 0 '+w+' '+h+'" role="img"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#45c8ff"/><stop offset="1" stop-color="#8b7bff" stop-opacity=".55"/></linearGradient></defs>';
 for(var g=0;g<=4;g++){var y=pt+(h-pb-pt)*g/4,lv=mx*(1-g/4);s+='<line x1="40" x2="'+w+'" y1="'+y+'" y2="'+y+'" stroke="#1c2a4a" stroke-dasharray="3 5"/><text x="32" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#8e9bbd" font-family="JetBrains Mono,monospace">'+(lv%1?lv.toFixed(1):lv.toFixed(0))+'</text>'}
 Dt.v.forEach(function(v,i){var bh=(h-pb-pt)*v/mx,x=40+gap*i+(gap-bw)/2,y=h-pb-bh;s+='<rect class="bar" data-l="'+Dt.l[i]+'" data-v="$'+v.toFixed(2)+'M" x="'+x+'" y="'+(h-pb)+'" width="'+bw+'" height="0" rx="6" fill="url(#bg)" data-y="'+y+'" data-h="'+bh+'"/><text x="'+(x+bw/2)+'" y="'+(h-12)+'" text-anchor="middle" font-size="12" fill="#8e9bbd" font-family="JetBrains Mono,monospace">'+Dt.l[i]+'</text>'});
@@ -697,38 +731,73 @@ function setP(p){curP=p;$$('.tabs[role=tablist] button[data-p]').forEach(functio
 $('#ctitle').textContent=t(p==='q'?48:49);$('#csub').textContent=csubText(p);chart(p==='q'?buildQ():buildY());$('#ftable').innerHTML=p==='q'?buildTQ():buildTA()}
 $$('button[data-p]').forEach(function(b){b.onclick=function(){setP(b.dataset.p)}});
 
-/* ===== institutional ownership (Nasdaq, 13F) ===== */
-var SO=64875626,DT=['6/30/2026','9/30/2026','12/31/2025'];
-var H=[['BlackRock, Inc.',0,4425213,3881753,714.267,38721],['Vanguard Capital Management LLC',0,2485752,933086,60.096,21750],['Geode Capital Management, LLC',0,1522700,1029960,209.027,13324],['State Street Corp.',0,954275,761046,393.857,8350],['Vanguard Group Inc.',2,677899,554286,448.404,5932],['Northern Trust Corp.',0,494030,400673,429.184,4323],['Vanguard Fiduciary Trust Co.',0,443462,178857,67.594,3880],['Vanguard Portfolio Management LLC',0,422802,422802,'N',3700],['UBS Group AG',0,356626,-110487,-23.653,3120],['Renaissance Technologies LLC',0,323335,-137865,-29.893,2829],
-['Goldman Sachs Group Inc.',0,197175,124213,170.243,1725],['Charles Schwab Investment Management Inc.',0,175166,149166,573.715,1533],['Bank of New York Mellon Corp.',0,141668,141668,'N',1240],['Nuveen, LLC',0,138780,138780,'N',1214],['Citadel Advisors LLC',0,117424,117424,'N',1027],['Two Sigma Investments, LP',0,100483,-69792,-40.988,879],['Barclays PLC',0,91632,86827,1807.014,802],['Rhumbline Advisers',0,77124,77124,'N',675],['Bank of America Corp.',0,76639,76639,'N',671],['Inspire Investing, LLC',1,73577,73577,'N',644],
-['Deutsche Bank AG',0,60914,60914,'N',533],['Virtu Financial LLC',0,59090,6814,13.035,517],['Jane Street Group, LLC',0,55642,55642,'N',487],['Wells Fargo & Company',0,55517,55517,'N',486],['AllianceBernstein L.P.',0,53000,53000,'N',464],['T. Rowe Price Associates, Inc.',0,50381,50381,'N',441],['XTX Topco Ltd.',0,50035,50035,'N',438],['Engineers Gate Manager LP',0,38114,19174,101.235,333],['MetLife Investment Management, LLC',0,36228,36228,'N',317],['Invesco Ltd.',0,33197,33197,'N',290],
-['Citigroup Inc.',0,30465,30465,'N',267],['Entrypoint Capital, LLC',0,30355,30355,'N',266],['Morgan Stanley',0,29992,24633,459.657,262],['Mirae Asset Global ETFs Holdings Ltd.',0,28129,28129,'N',246],['State of Wyoming',0,25874,-3434,-11.717,226],['JPMorgan Chase & Co.',0,25554,25554,'N',224],['Vanguard Global Advisers, LLC',0,24650,8364,51.357,216],['Police & Firemen’s Retirement System of New Jersey',0,18093,18093,'N',158],['BNP Paribas Financial Markets',0,16975,16975,'N',149],['New York State Common Retirement Fund',0,15900,15900,'N',139],
-['Manufacturers Life Insurance Company',0,15881,15881,'N',139],['Winton Group Ltd.',0,15700,15700,'N',137],['Voya Investment Management LLC',0,12452,12452,'N',109],['SEI Investments Co.',0,12236,12236,'N',107],['Centiva Capital, LP',0,12043,12043,'N',105],['STRS Ohio',0,12000,12000,'N',105],['Intech Investment Management LLC',0,11953,11953,'N',105],['DRW Securities, LLC',0,11780,11780,'N',103],['Hudson Bay Capital Management LP',0,11303,1015,9.866,99],['Susquehanna International Group, LLP',0,10695,-328911,-96.851,94],
-['Legal & General Group PLC',0,5951,5951,'N',52],['Ameritas Investment Partners, Inc.',0,5567,5567,'N',49],['Russell Investments Group, Ltd.',0,4905,4905,'N',43],['Tower Research Capital LLC',0,4793,4793,'N',42],['Royal Bank of Canada',0,2069,1815,714.567,18],['Sterling Capital Management LLC',1,1933,1618,513.651,17],['California State Teachers’ Retirement System',0,845,845,'N',7],['FMR LLC',0,116,116,'N',1],['MassMutual Private Wealth & Trust, FSB',1,44,44,'N',0],['Root Financial Partners, LLC',1,18,18,'N',0],
-['Gamma Investing LLC',1,5,5,'N',0],['Farther Finance Advisors, LLC',1,2,2,'N',0],['Brevan Howard Capital Management LP',0,0,-46596,'S',null],['Catalyst Funds Management Pty Ltd',0,0,-11100,'S',null],['Diametric Capital, LP',0,0,-11529,'S',null],['Global Retirement Partners, LLC',0,0,-6129,'S',null],['Jump Financial, LLC',0,0,-10723,'S',null],['Mangrove Partners IM, LLC',0,0,-96069,'S',null],['Marshall Wace, LLP',0,0,-294473,'S',null],['Millennium Management LLC',0,0,-367572,'S',null],
-['OMERS Administration Corp.',0,0,-64900,'S',null],['Quadrature Capital Ltd.',0,0,-134329,'S',null],['Schonfeld Strategic Advisors LLC',0,0,-64505,'S',null],['Squarepoint Ops LLC',0,0,-27142,'S',null]];
-function st(r){return r[4]==='S'?'sold':r[4]==='N'?'new':r[3]>0?'inc':'dec'}
-var CNT={all:H.length,new:0,inc:0,dec:0,sold:0};H.forEach(function(r){CNT[st(r)]++});
+/* ===== institutional ownership (SEC Form 13F) ===== */
+var SO=null,DT=[],H=[],ownership=null;
+function st(r){return r[4]==='S'?'sold':r[4]==='N'?'new':r[3]==null||r[3]===0?'same':r[3]>0?'inc':'dec'}
+var CNT={all:0,new:0,inc:0,dec:0,sold:0,same:0};
+function rebuildOwnership(){
+  var active=ownership?.holders||[], prior=new Map((ownership?.previous||[]).map(function(x){return [x.cik,x]}));
+  DT=ownership?[ownership.period,ownership.previousPeriod]:[];
+  SO=ownership?ownership.sharesAtPeriod||FD.issuer?.sharesByPeriod?.[ownership.period]||null:null;
+  H=active.map(function(x){
+    var earlier=prior.get(x.cik);
+    if(!earlier){
+      var matches=Array.from(prior.values()).filter(function(candidate){
+        var key=function(name){return name.toLowerCase().replace(/[^\p{L}\d]/gu,'')};
+        return (String(x.cik).startsWith('name:')||String(candidate.cik).startsWith('name:'))&&key(x.name)===key(candidate.name);
+      });
+      if(matches.length===1)earlier=matches[0];
+    }
+    var delta=ownership.previousPeriod?x.shares-(earlier?.shares||0):null;
+    if(earlier)prior.delete(earlier.cik);
+    return [x.name,0,x.shares,delta,earlier?delta/earlier.shares*100:delta==null?null:'N',x.value==null?null:Math.round(x.value/1000)];
+  }).concat(Array.from(prior.values()).map(function(x){return [x.name,1,0,-x.shares,'S',null]}));
+  CNT={all:H.length,new:0,inc:0,dec:0,sold:0,same:0}; H.forEach(function(r){CNT[st(r)]++});
+  oTabs();renderOwn();renderOwnershipSummary();
+}
+function renderOwnershipSummary(){
+  var rows=ownership?.holders||[], count=rows.length, shares=rows.reduce(function(n,x){return n+x.shares},0),
+    value=rows.every(function(x){return Number.isFinite(x.value)})?rows.reduce(function(n,x){return n+x.value},0):null, pct=SO?shares/SO*100:null;
+  var period=ownership?.period?dLong(ownership.period):'';
+  var label=period?ui('Quarter ended ','截至 ','截至 ')+period:ui('Awaiting the SEC Form 13F dataset','等待 SEC 13F 数据汇总','等待 SEC 13F 資料彙總');
+  var absent='—', percent=pct==null?absent:pct.toFixed(2)+'%';
+  $('#hero-holders').textContent=count?fmt(count):absent;
+  $('#hero-holders').title=label;
+  $('#ownership-period').textContent=label;
+  $('#own-percent').textContent=percent; $('#own-donut-value').textContent=percent;
+  $('#darc').setAttribute('stroke-dasharray',((pct==null?0:Math.min(100,pct))*5.404).toFixed(1)+' 540.4');
+  $('#own-denominator').textContent=SO?ui('Quarter-end shares: ','期末已发行股数：','期末已發行股數：')+fmt(SO):ui('Quarter-end share count unavailable','暂无同期已发行股数','暫無同期已發行股數');
+  $('#own-count').textContent=count?fmt(count):absent;
+  $('#own-shares').textContent=count?fmt(shares):absent;
+  $('#own-value').textContent=count&&value!=null?mny(value/1e6):absent;
+  $('#own-value-note').textContent=ui('Reported quarter-end value','申报期末市值','申報期末市值');
+  var src=safeU(ownership?.source)||'https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets';
+  $('#ownership-source').innerHTML='<a href="'+escH(src)+'">'+(ownership?.manual?ui('IR update · Original source','IR 补录 · 数据来源','IR 補錄 · 資料來源'):'SEC Form 13F')+' ↗</a> · '+ui('Quarterly, as reported. Managers may share investment discretion; counts and totals can differ from other services. Missing positions may reflect filing coverage.','按季汇总申报数据。机构间可能共享投资决定权，统计口径可能与其他平台不同。未申报持仓可能受披露覆盖影响。','按季彙總申報資料。機構間可能共享投資決定權，統計口徑可能與其他平台不同。未申報持倉可能受披露覆蓋影響。');
+  $('#owners-slide').innerHTML='<h3>'+escH(t(11)+' · '+label+(ownership?.manual?' · '+ui('IR update','IR 补录','IR 補錄'):''))+'</h3><div class="dynamic-metrics">'+
+    metric(count?fmt(count):absent,t(51))+metric(count?fmt(shares):absent,t(52))+metric(percent,t(50))+'</div>'+
+    (ownership?.previousPeriod?'<p class="cap">'+escH(ui('Versus ','对比 ','對比 ')+dLong(ownership.previousPeriod)+' · '+(CNT.new+CNT.inc)+' '+ui('new / increased','家新增或增持','家新增或增持')+' · '+(CNT.dec+CNT.sold)+' '+ui('reduced / no longer reported','家减持或未再申报','家減持或未再申報'))+'</p>':'')+
+    '<p class="cap"><a href="#ownership">'+escH(t(11))+' ↗</a></p>';
+}
 var ok='all',sk=2,sd=-1,page=1,psz=25;
-function fmt(n){return n.toLocaleString('en-US')}
-function oTabs(){var T=[['all',58],['new',56],['inc',54],['dec',55],['sold',57]];
-$('#otabs').innerHTML=T.map(function(x){return '<button role="tab" aria-selected="'+(ok===x[0])+'" data-o="'+x[0]+'">'+t(x[1])+'<em>'+CNT[x[0]]+'</em></button>'}).join('');
+function fmt(n){return n.toLocaleString(L)}
+function oTabs(){var T=[['all',58],['new',56],['inc',54],['dec',55],['sold',57]];if(!ownership?.previousPeriod)T=T.slice(0,1);if(!T.some(function(x){return x[0]===ok}))ok='all';
+$('#otabs').innerHTML=T.map(function(x){return '<button role="tab" aria-selected="'+(ok===x[0])+'" data-o="'+x[0]+'">'+(x[0]==='sold'?ui('No longer reported','未再申报','未再申報'):t(x[1]))+'<em>'+CNT[x[0]]+'</em></button>'}).join('');
 $$('#otabs button').forEach(function(b){b.onclick=function(){ok=b.dataset.o;page=1;oTabs();renderOwn()}})}
 function renderOwn(){var q=($('#oq').value||'').trim().toLowerCase();
 var rows=H.filter(function(r){return (ok==='all'||st(r)===ok)&&(!q||r[0].toLowerCase().indexOf(q)>=0)});
 rows.sort(function(a,b){var x=a[sk],y=b[sk];if(sk===4){x=typeof x==='number'?x:(x==='N'?1e9:-1e9);y=typeof y==='number'?y:(y==='N'?1e9:-1e9)}if(sk===5){x=x||0;y=y||0}if(sk===1){x=DT[x];y=DT[y]}return (x>y?1:x<y?-1:0)*sd});
-var pages=Math.max(1,Math.ceil(rows.length/psz));if(page>pages)page=pages;var s=(page-1)*psz,pr=rows.slice(s,s+psz),mxs=H[0][2];
-$('#obody').innerHTML=pr.map(function(r){var k=st(r),chg=r[3]>0?'+'+fmt(r[3]):fmt(r[3]),pct=r[4]==='N'?'<span class="st-tag new">'+t(56)+'</span>':r[4]==='S'?'<span class="st-tag sold">'+t(57)+'</span>':'<span class="'+(r[4]>0?'pos':'neg')+'">'+(r[4]>0?'+':'')+r[4].toFixed(2)+'%</span>';
-return '<tr><td>'+r[0]+'</td><td class="mono" style="font-size:13px;color:var(--muted)">'+DT[r[1]]+'</td><td class="n"><span class="mini"><i style="width:'+Math.max(2,r[2]/mxs*100)+'%"></i></span>'+fmt(r[2])+'</td><td class="n '+(r[3]>0?'pos':'neg')+'">'+chg+'</td><td class="n">'+pct+'</td><td class="n">'+(r[5]==null?'—':'$'+fmt(r[5]))+'</td><td class="n">'+(r[2]/SO*100).toFixed(2)+'%</td></tr>'}).join('')||'<tr><td colspan="7" class="empty">—</td></tr>';
+var pages=Math.max(1,Math.ceil(rows.length/psz));if(page>pages)page=pages;var s=(page-1)*psz,pr=rows.slice(s,s+psz),mxs=H[0]?.[2]||1;
+$('#obody').innerHTML=pr.map(function(r){var chg=r[3]==null?'—':r[3]>0?'+'+fmt(r[3]):fmt(r[3]),pct=r[4]==='N'?'<span class="st-tag new">'+t(56)+'</span>':r[4]==='S'?'<span class="st-tag sold">'+ui('No longer reported','未再申报','未再申報')+'</span>':r[4]==null?'—':'<span class="'+(r[4]>0?'pos':'neg')+'">'+(r[4]>0?'+':'')+r[4].toFixed(2)+'%</span>';
+return '<tr><td>'+escH(r[0])+'</td><td class="mono" style="font-size:13px;color:var(--muted)">'+(DT[r[1]]?fd(DT[r[1]]):'—')+'</td><td class="n"><span class="mini"><i style="width:'+Math.max(2,r[2]/mxs*100)+'%"></i></span>'+fmt(r[2])+'</td><td class="n '+(r[3]>0?'pos':'neg')+'">'+chg+'</td><td class="n">'+pct+'</td><td class="n">'+(r[5]==null?'—':'$'+fmt(r[5]))+'</td><td class="n">'+(SO?(r[2]/SO*100).toFixed(2)+'%':'—')+'</td></tr>'}).join('')||'<tr><td colspan="7" class="empty">—</td></tr>';
 var pg='<button '+(page===1?'disabled':'')+' data-g="'+(page-1)+'">‹</button>';
 for(var i=1;i<=pages;i++){if(pages>7&&i>2&&i<pages-1&&Math.abs(i-page)>1){if(i===3||i===pages-2)pg+='<span class="pinfo">…</span>';continue}pg+='<button data-g="'+i+'" aria-current="'+(i===page)+'">'+i+'</button>'}
 pg+='<button '+(page===pages?'disabled':'')+' data-g="'+(page+1)+'">›</button>';$('#pg').innerHTML=pg;
 $$('#pg button').forEach(function(b){b.onclick=function(){page=+b.dataset.g;renderOwn()}});
 $('#pinfo').textContent=(rows.length?s+1:0)+'–'+Math.min(s+psz,rows.length)+' / '+rows.length;
 /* top10 + activity */
-$('#top10').innerHTML=H.slice(0,10).map(function(r,i){return '<div class="tr"><span class="rk">'+(i+1<10?'0':'')+(i+1)+'</span><span class="nm" title="'+r[0]+'">'+r[0]+'</span><span class="n">'+fmt(r[2])+'</span><span class="n" style="color:var(--accent)">'+(r[2]/SO*100).toFixed(2)+'%</span><span class="bt"><i data-w="'+(r[2]/mxs*100)+'"></i></span></div>'}).join('');
-var act=[[54,CNT.inc+CNT.new,9897990,'var(--good)'],[55,CNT.dec+CNT.sold,1785556,'var(--bad)'],[56,CNT.new,null,'var(--accent)'],[57,CNT.sold,null,'var(--muted)']];
-$('#act').innerHTML=act.map(function(a){return '<div><i style="background:'+a[3]+'"></i><span>'+t(a[0])+'</span><b>'+a[1]+(a[2]?' · '+fmt(a[2])+(L.indexOf('zh')===0?' 股':' sh'):'')+'</b></div>'}).join('');
+$('#top10').innerHTML=H.filter(function(r){return r[2]>0}).slice(0,10).map(function(r,i){return '<div class="tr"><span class="rk">'+(i+1<10?'0':'')+(i+1)+'</span><span class="nm" title="'+escH(r[0])+'">'+escH(r[0])+'</span><span class="n">'+fmt(r[2])+'</span><span class="n" style="color:var(--accent)">'+(SO?(r[2]/SO*100).toFixed(2)+'%':'—')+'</span><span class="bt"><i data-w="'+(r[2]/mxs*100)+'"></i></span></div>'}).join('');
+var act=ownership?.previousPeriod?[[54,CNT.inc,null,'var(--good)'],[55,CNT.dec,null,'var(--bad)'],[56,CNT.new,null,'var(--accent)'],[57,CNT.sold,null,'var(--muted)']]:[];
+$('#act').innerHTML=act.map(function(a){return '<div><i style="background:'+a[3]+'"></i><span>'+(a[0]===57?ui('No longer reported','未再申报','未再申報'):t(a[0]))+'</span><b>'+a[1]+(a[2]?' · '+fmt(a[2])+(L.indexOf('zh')===0?' 股':' sh'):'')+'</b></div>'}).join('');
 if(ownSeen)$$('.tr .bt i').forEach(function(i){i.style.width=i.dataset.w+'%'});}
 var ownSeen=false;
 $('#oq').addEventListener('input',function(){page=1;renderOwn()});
@@ -750,14 +819,34 @@ $('#res').innerHTML=(DOCS.presentations||[]).map(function(x){var ic=DICON[x.icon
 var inner='<div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="'+ic[0]+'" stroke-width="1.8">'+ic[1]+'</svg></div><h3>'+escH(title)+'</h3><p>'+escH(pickT(x.desc))+'</p>'+(u?'<span class="st2 ok">'+escH(x.label||t(96))+' ↗</span>':'<span class="st2">'+escH(t(79))+'</span>');
 return u?'<a class="card spot rc" target="_blank" rel="noopener" href="'+escH(u)+'">'+inner+'</a>':'<div class="card spot rc">'+inner+'</div>'}).join('');
 spot()}
+var editorial={};
+function editorialText(value){return value?(L==='zh-Hans'?value.zh||value.en:L==='zh-Hant'?value.zht||value.zh||value.en:value.en)||'':''}
+function publicEmails(){return editorial.profile?.mail?.length?editorial.profile.mail:['IR@XMax.com','XmaxIR@icrinc.com']}
+function renderEditorial(){
+  var profile=editorial.profile||{},today=new Date().toISOString().slice(0,10);
+  $('#company-lead').textContent=editorialText(profile.lead)||t(18);
+  $('#index-membership').textContent=editorialText(profile.membership)||ui('Russell 3000 (from Jun 2026)','罗素3000指数（自2026年6月）','羅素3000指數（自2026年6月）');
+  var emails=publicEmails();
+  $('#ir-email').innerHTML=emails.map(function(mail){return '<a href="mailto:'+escH(mail)+'">'+escH(mail)+'</a>'}).join('<br>');
+  var upcoming=(editorial.events||[]).filter(function(item){return item.date>=today}).sort(function(a,b){return a.date.localeCompare(b.date)}).slice(0,10);
+  $('#event-note').textContent=upcoming.length?ui('Upcoming events','即将举行的活动','即將舉行的活動'):ui('See company releases for announced events.','业绩会等活动以公司新闻稿为准。','業績會等活動以公司新聞稿為準。');
+  $('#event-entries').innerHTML=upcoming.length?'<ul class="release-timeline">'+upcoming.map(function(item){
+    return '<li><small>'+escH(fd(item.date))+'</small>'+editorialLink(item)+'</li>';
+  }).join('')+'</ul>':'';
+}
+function editorialLink(item){
+  var label=escH(item.titleText||editorialText(item.title));
+  return item.url?'<a href="'+escH(item.url)+'">'+label+'</a>':'<span>'+label+'</span>';
+}
+
 var FQ=[
 ['s','Where is XMax listed?','The common stock trades on the Nasdaq Capital Market under the symbol XMAX. The ticker changed from XWIN to XMAX effective May 18, 2026.','Ticker change press release, May 12, 2026'],
-['s','How many shares are outstanding?','64,875,626 shares were outstanding at September 15, 2026.','Definitive proxy statement, October 5, 2026'],
-['s','Who are the largest institutional holders?','Based on Form 13F data, the largest holders include BlackRock, Vanguard, Geode Capital Management and State Street. BlackRock, Inc. reported beneficial ownership of 7.0% as of June 30, 2026. See Institutional Ownership.','Schedule 13G, July 30, 2026; Nasdaq'],
+['s','How many shares are outstanding?','See the latest SEC report cover-page share count and its date in Overview.','SEC EDGAR'],
+['s','Who are the largest institutional holders?','See the Institutional Ownership table for the latest available SEC Form 13F data.','SEC Form 13F'],
 ['b','What does XMax do?','XMax operates an API platform for AI models through its subsidiary XMax AI, Inc., continues its furniture business, and holds indirect interests in private funds with exposure to private technology companies.','Form 10-Q, quarter ended June 30, 2026'],
 ['b','When did the AI business begin generating revenue?','API-based services revenue of $1.10 million was first recognized in the second quarter of 2026.','Form 10-Q, quarter ended June 30, 2026'],
 ['b','What was announced on June 26, 2026?','The company announced AI API-related service contracts of up to approximately US$25 million and an expansion into GPU-as-a-Service. Amounts depend on the terms of the contracts.','Press release, June 26, 2026'],
-['f','Why did the company report net income in Q2 2026?','Net income of $32.4 million for the quarter mainly reflected a $42.1 million unrealized gain on fund investments. The gain is non-cash and non-operating and is not a measure of operating performance.','Form 10-Q, quarter ended June 30, 2026'],
+['f','Where can I find the latest financial results?','See Financials for the latest reported results and links to the underlying SEC filings.','SEC EDGAR'],
 ['f','How are the technology investments accounted for?','They are held through subsidiaries as interests in private funds and carried at fair value. Changes in fair value are recorded as unrealized gains or losses. These interests are not publicly traded.','Form 10-Q, quarter ended June 30, 2026'],
 ['f','When does the fiscal year end?','December 31.','Form 10-K for 2025'],
 ['f','Who is the independent auditor?','Enrome LLP.','Form 10-K for 2025'],
@@ -766,7 +855,28 @@ var FQ=[
 var fc='all';
 function buildFaqCats(){var C=[['all',58],['s',84],['b',85],['f',2],['c',86]];$('#fcat').innerHTML=C.map(function(c){return '<button aria-pressed="'+(fc===c[0])+'" data-c="'+c[0]+'">'+t(c[1])+'</button>'}).join('');
 $$('#fcat button').forEach(function(b){b.onclick=function(){fc=b.dataset.c;buildFaqCats();rq()}})}
-function rq(){$('#faqs').innerHTML=FQ.filter(function(q){return fc==='all'||q[0]===fc}).map(function(q){return '<details><summary>'+q[1]+'</summary><p>'+q[2]+(q[3]?'<small><span>Source:</span> <span>'+q[3]+'</span></small>':'')+'</p></details>'}).join('')}
+Object.assign(ZH.s, {
+  'Where can I find the latest financial results?':'在哪里查看最新业绩？',
+  'See Financials for the latest reported results and links to the underlying SEC filings.':'请在财务信息栏目查看最新业绩和对应的 SEC 文件。',
+  'See the latest SEC report cover-page share count and its date in Overview.':'请在首页概览查看最新 SEC 报告封面披露的已发行股数及日期。',
+  'See the Institutional Ownership table for the latest available SEC Form 13F data.':'请在机构持股表中查看最近一期可用的 SEC 13F 数据。'
+});
+Object.assign(ZH.t, {
+  'Where can I find the latest financial results?':'在哪裡查看最新業績？',
+  'See Financials for the latest reported results and links to the underlying SEC filings.':'請在財務資訊欄目查看最新業績和對應的 SEC 文件。',
+  'See the latest SEC report cover-page share count and its date in Overview.':'請在首頁概覽查看最新 SEC 報告封面披露的已發行股數及日期。',
+  'See the Institutional Ownership table for the latest available SEC Form 13F data.':'請在機構持股表中查看最近一期可用的 SEC 13F 資料。'
+});
+function rq(){
+  var defaults=editorial.profile?.replaceFaq?[]:FQ.filter(function(q){return fc==='all'||q[0]===fc});
+  var added=(editorial.faq||[]).filter(function(q){return fc==='all'||q.cat===fc});
+  $('#faqs').innerHTML=defaults.map(function(q){var answer=q[1]==='How do I contact investor relations?'?
+    ui('By email at ','可邮件联系 ','可電郵聯絡 ')+publicEmails().join(' / ')+'.':q[2];
+    return '<details><summary>'+escH(q[1])+'</summary><p>'+escH(answer)+(q[3]?'<small><span>Source:</span> <span>'+escH(q[3])+'</span></small>':'')+'</p></details>'}).concat(added.map(function(q){
+    return '<details><summary>'+escH(editorialText(q.title))+'</summary><p style="white-space:pre-line">'+escH(editorialText(q.answer))+'</p>'+
+      (q.url?'<p><small><a href="'+escH(safeU(q.url))+'">'+ui('Source','查看来源','查看來源')+' ↗</a></small></p>':'')+'</details>';
+  })).join('');
+}
 
 /* ===== carousel ===== */
 var trk=$('#trk'),n=trk.children.length,cix=0,tm,car=$('#car'),dts=$('#dts');
@@ -782,7 +892,7 @@ var x0=null;car.addEventListener('touchstart',function(e){x0=e.touches[0].client
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var tg=e.target;tg.classList.add('in');io.unobserve(tg);
 if(tg.classList.contains('cntup')&&!RM){var v=+tg.dataset.v,d=+tg.dataset.d,pre=tg.dataset.pre!=null?tg.dataset.pre:'$',suf=tg.dataset.suf!=null?tg.dataset.suf:'M',s0=performance.now();(function f(now){var r=Math.min(1,(now-s0)/1300),kk=1-Math.pow(1-r,3);tg.textContent=pre+(v*kk).toFixed(d)+suf;if(r<1)requestAnimationFrame(f)})(s0)}
 if(tg.id==='chart')setP(curP);
-if(tg.id==='top10'){ownSeen=true;$$('.tr .bt i').forEach(function(i){i.style.width=i.dataset.w+'%'});$('#darc').setAttribute('stroke-dasharray',(540.4*.2187).toFixed(1)+' 540.4')}})},{threshold:.06});
+if(tg.id==='top10'){ownSeen=true;$$('.tr .bt i').forEach(function(i){i.style.width=i.dataset.w+'%'})}})},{threshold:.06});
 function observeNew(){$$('.view.on .rv:not(.in), .view.on .cntup, .view.on #chart, .view.on #top10').forEach(function(e){io.observe(e)})}
 var cntPre={};$$('.cntup').forEach(function(e){if(e.dataset.pre==null&&e.textContent.charAt(0)!=='$')e.dataset.pre=''});
 
@@ -795,25 +905,72 @@ function sc(){var h=document.documentElement,p=h.scrollTop/((h.scrollHeight-h.cl
 addEventListener('scroll',sc,{passive:true});tb.onclick=function(){scrollTo({top:0,behavior:RM?'auto':'smooth'})};
 
 /* ===== live data (works when deployed with the data worker on the company domain) ===== */
-var JSON_PENDING={},DATA_ERRORS={};
-function liveStatus(u,failed){
-if(failed)DATA_ERRORS[u]=true;else delete DATA_ERRORS[u];
-var banner=document.getElementById('live-data-status');
-if(!banner){banner=document.createElement('div');banner.id='live-data-status';banner.setAttribute('role','status');banner.style.cssText='position:fixed;bottom:12px;left:12px;right:12px;z-index:100;padding:10px 14px;border:1px solid #806b31;border-radius:8px;background:#241f13;color:#ffe4a0;font-size:13px';document.body.appendChild(banner)}
-banner.hidden=!Object.keys(DATA_ERRORS).length;banner.textContent=typeof L==='string'&&L.indexOf('zh')===0?'部分数据暂时无法更新，请留意所显示的数据日期，稍后刷新重试。':'Some data could not be updated. Check the displayed dates and refresh to retry.';
+function getJSON(u){return new Promise(function(res){try{var c=new AbortController(),tmo=setTimeout(function(){c.abort()},20000);fetch(u,{cache:'no-store',signal:c.signal}).then(function(r){clearTimeout(tmo);return r.ok?r.json():null}).then(res).catch(function(){res(null)})}catch(e){res(null)}})}
+function metric(value,label){return '<div><strong>'+escH(value)+'</strong><small>'+escH(label)+'</small></div>'}
+function renderHighlights(){
+  var lt=FD.lt, m=lt.mix, period=lt.end?(lt.months?ytdLab(lt.y,lt.months):dLong(lt.end)):'';
+  renderEditorial();
+  $('#copyright').textContent='© '+new Date().getFullYear()+' XMax Inc. '+ui('This site summarizes public information. Refer to the SEC filings for the official disclosures.','本站汇总公开信息，正式披露以 SEC 文件为准。','本站彙總公開資訊，正式披露以 SEC 文件為準。');
+  $('#news-source-note').textContent=ui('Company releases from SEC exhibits, XMax.com and configured newswire feeds.','汇总 SEC 公告附件、XMax 公司主站及已接入的新闻稿来源。','彙總 SEC 公告附件、XMax 公司主站及已接入的新聞稿來源。');
+  var mixTitle=ui('Revenue mix','收入构成','收入構成');
+  var mixItems=m?[
+    [ui('Furniture','家具','家具'),m.furniture],
+    [ui('API services','API 服务','API 服務'),m.api],
+    [ui('Other / unclassified','其他或未分类','其他或未分類'),m.other>2?m.other:null],
+  ].filter(function(item){return item[1]!=null}):[];
+  var mixRows=mixItems.map(function(item){
+    var share=item[1]/m.total*100;
+    return '<div class="mix-line"><span>'+escH(item[0])+'</span><span class="mix-track" aria-label="'+share.toFixed(1)+'%"><i style="width:'+Math.max(0,Math.min(100,share))+'%"></i></span><strong>'+mny(item[1]/1e6)+'</strong></div>';
+  }).join('');
+  $('#mix-slide').innerHTML='<h3>'+escH(mixTitle+(period?' · '+period:''))+'</h3>'+
+    (mixRows||'<p class="cap">'+escH(ui('Breakdown not available for this period','该期间暂无可核对的分项数据','該期間暫無可核對的分項資料'))+'</p>')+
+    (m?'<p class="cap">'+escH(ui('Total revenue ','总收入 ','總收入 ')+mny(m.total/1e6))+'</p>':'')+
+    (lt.url?'<p class="cap"><a href="'+escH(safeU(lt.url))+'">'+escH(lt.form+' · '+fd(lt.filed))+' ↗</a></p>':'');
+  var items=N.slice(0,5).map(function(n){return {date:n[0],title:nt(n),url:nl(n)}});
+  reports.slice(0,2).forEach(function(r){items.push({date:r.date,title:displayPeriod(r)+' · '+r.form,url:r.url})});
+  F.filter(function(f){return /^8-K(?:\/A)?$/.test(f[1])}).slice(0,3).forEach(function(f){
+    if(f[4])items.push({date:f[0],title:f[1]+' · '+ui(t(9),'SEC 公告','SEC 公告'),url:f[4]});
+  });
+  items=items.map(function(x){return {date:x.date,titleText:x.title,url:x.url}}).concat(editorial.milestones||[]);
+  var used=new Set();
+  items=items.sort(function(a,b){return b.date.localeCompare(a.date)||Number(!!b.title)-Number(!!a.title)}).filter(function(x){
+    var key=x.url||x.date+' '+(x.titleText||editorialText(x.title));
+    if(used.has(key))return false;used.add(key);return true;
+  }).slice(0,5);
+  $('#timeline-slide').innerHTML='<h3>'+escH(ui('Recent company disclosures','近期披露时间轴','近期披露時間軸'))+'</h3><ol class="release-timeline">'+
+    items.map(function(x){return '<li><small>'+escH(fd(x.date))+'</small>'+editorialLink(x)+'</li>'}).join('')+'</ol>';
+  $('#business-slide').innerHTML='<h3>'+escH(ui('Latest financial highlights','最新财务概览','最新財務概覽')+(period?' · '+period:''))+'</h3><div class="dynamic-metrics">'+
+    metric(mny(lt.rev),t(44))+metric(mny(lt.ni),ui('Net income (loss)','净利润（亏损）','淨利潤（虧損）'))+metric(mny(lt.cash),t(46))+
+    '</div><p class="cap"><a href="#financials">'+escH(t(41))+' ↗</a></p>';
 }
-function getJSON(u){if(JSON_PENDING[u])return JSON_PENDING[u];return JSON_PENDING[u]=requestJSON(u).finally(function(){delete JSON_PENDING[u]})}
-async function requestJSON(u){
-for(var attempt=0;attempt<3;attempt++){
-var controller=new AbortController(),timer=setTimeout(function(){controller.abort()},15000);
-try{var response=await fetch(u,{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);var result=await response.json();clearTimeout(timer);liveStatus(u,false);return result}catch(e){clearTimeout(timer);if(attempt<2)await new Promise(function(resolve){setTimeout(resolve,1000*(attempt+1))})}
-}liveStatus(u,true);return null}
+var liveLoading=false;
 function loadLive(){
-getJSON('/api/docs').then(function(j){var d=j&&j.data;if(d&&(d.governance||d.presentations)){DOCS=d;renderDocs()}});
-getJSON('/api/financials').then(function(j){var d=j&&j.data;if(!d||!d.quarters||!d.quarters.length)return;FD={q:d.quarters.map(function(x){return [x.y,x.q,x.rev,x.ni,x.derived?1:0]}),a:(d.annual||[]).map(function(x){return [x.y,x.rev,x.ni,x.cash,x.assets]}),lt:d.latest||FD.lt};FLIVE=true;kpiRender();if($('#chart').innerHTML)setP(curP);$('#fnsrc').innerHTML='<span class="dot open"></span>LIVE · SEC XBRL'+(d.latest&&d.latest.form?' · '+d.latest.form+' '+d.latest.filed:'')});
-getJSON('/api/news').then(function(j){if(!j||!j.data||!j.data.length)return;var extra=N.filter(function(n){return !n[4]&&!/news-release\/\d{4}/.test(n[2])});N=j.data.map(function(x){return [x.date,x.title,x.url,x.cat,x.id,x.zh||'',x.zht||'']}).concat(extra).sort(function(a,b){return a[0]<b[0]?1:a[0]>b[0]?-1:0});var seen={};N=N.filter(function(n){var k=n[0]+'|'+String(n[1]).toLowerCase();if(seen[k])return false;seen[k]=1;return true});rn()});
-getJSON(API.filings).then(function(j){if(!j||!j.data||!j.data.length)return;if(!F0)F0=F.slice();var mp={};F0.forEach(function(r){if(r[2]!=='Current report')mp[r[0]+'|'+r[1]]=r[2]});F=j.data.map(function(x){return [x.date,x.form,mp[x.date+'|'+x.form]||x.desc||x.form,x.period||'',x.url||'']});rf();var tg=$('#fsrc');tg.innerHTML='<span class="dot open"></span>LIVE · SEC EDGAR';});
-;}
+  if(liveLoading)return;
+  liveLoading=true;
+  return Promise.allSettled([
+    getJSON('/api/docs').then(function(j){var d=j&&j.data;if(d&&(d.governance||d.presentations)){DOCS=d;renderDocs()}}),
+    getJSON('/api/financials').then(function(j){
+      var d=j&&j.data;if(!d||!d.latest)return;
+      financialState=j;
+      FD={q:(d.quarters||[]).map(function(x){return [x.y,x.q,x.rev,x.ni,x.derived?1:0]}),a:(d.annual||[]).map(function(x){return [x.y,x.rev,x.ni,x.cash,x.assets]}),lt:d.latest,issuer:d.issuer||{}};
+      kpiRender();setP(curP);renderHighlights();rebuildOwnership();
+    }),
+    getJSON('/api/news').then(function(j){
+      if(!Array.isArray(j?.data))return;
+      N=j.data.map(function(x){return [x.date,x.title,x.url,x.cat,x.id,x.zh||'',x.zht||'',x.reportPeriod||'']});
+      rn();renderReports();renderHighlights();
+    }),
+    getJSON(API.filings).then(function(j){
+      if(!Array.isArray(j?.data))return;
+      if(!F0)F0=F.slice();var mp={};F0.forEach(function(r){if(r[2]!=='Current report')mp[r[0]+'|'+r[1]]=r[2]});
+      F=j.data.map(function(x){return [x.date,x.form,(x.manual?x.desc:mp[x.date+'|'+x.form]||x.desc)||x.form,x.period||'',x.url||'']});
+      reports=j.reports||[];rf();renderReports();renderHighlights();
+      $('#fsrc').innerHTML='<span class="dot'+(j.stale?'':' open')+'"></span>SEC EDGAR'+(j.stale?' · '+ui('Last available','最近可用','最近可用'):'');
+    }),
+    getJSON('/api/ircontent').then(function(j){if(j?.data){editorial=j.data;renderHighlights();rq()}}),
+    getJSON('/api/ownership').then(function(j){if(j){ownership=j.data;rebuildOwnership()}}),
+  ]).finally(function(){liveLoading=false});
+}
 
 /* ===== stock quote: every 5 s during the regular session (the data source has no pre/after-hours prices), every 60 s otherwise ===== */
 var lastPx=null;
@@ -844,10 +1001,10 @@ document.addEventListener('pointerdown',function(e){var a=e.target.closest&&e.ta
 document.addEventListener('mouseover',function(e){var a=e.target.closest&&e.target.closest('a[href="#quote"],a[data-v="stock"]');if(a)warmTV()},true);
 
 /* ===== init ===== */
-rf();rn();oTabs();spot();
+rf();rn();oTabs();spot();renderReports();renderHighlights();
 var saved='en';try{saved=localStorage.getItem('xmax-lang')||'en'}catch(e){}
 applyLang(saved);if(!RM)ty();
-route();sc();go(0);play();loadLive();setInterval(loadLive,120000);setTimeout(qLoop,1500);
+route();sc();go(0);play();loadLive();setInterval(loadLive,120000);document.addEventListener('visibilitychange',function(){if(!document.hidden)loadLive()});setTimeout(qLoop,1500);
 })();
 </script>
 </body>

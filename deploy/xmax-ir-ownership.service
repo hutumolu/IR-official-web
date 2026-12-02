@@ -1,0 +1,16 @@
+[Unit]
+Description=Refresh XMax institutional holdings from SEC Form 13F
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=xmaxir
+Group=xmaxir
+WorkingDirectory=/opt/xmax-ir
+ExecStart=/usr/bin/python3 /opt/xmax-ir/tools/refresh-ownership.py
+TimeoutStartSec=20min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/xmax-ir

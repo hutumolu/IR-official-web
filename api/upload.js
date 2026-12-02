@@ -31,14 +31,11 @@ module.exports = async (req, res) => {
 
   await new Promise((resolve) => {
     let size = 0, failed = false;
-    const timer = setTimeout(() => fail(408, 'upload_timeout'), (+process.env.UPLOAD_TIMEOUT_SECONDS || 900) * 1000);
     const out = fs.createWriteStream(tmp);
     const fail = (status, error) => {
       if (failed) return; failed = true;
-      clearTimeout(timer);
-      req.unpipe(out); req.resume();
-      out.once('close', () => fs.unlink(tmp, () => fs.rmdir(path.dirname(dest), () => {})));
-      out.destroy();
+      out.destroy(); req.unpipe(out); req.resume();
+      fs.unlink(tmp, () => fs.rmdir(path.dirname(dest), () => {}));
       res.status(status).json({ error }); resolve();
     };
     req.on('data', (c) => { size += c.length; if (size > MAX) fail(413, 'too_large'); });
@@ -51,8 +48,6 @@ module.exports = async (req, res) => {
       if (declared && size !== declared) return fail(400, 'upload_incomplete');
       fs.rename(tmp, dest, (err) => {
         if (err) return fail(500, 'write_failed');
-        if (failed) { fs.unlink(dest, () => {}); return; }
-        clearTimeout(timer);
         res.status(200).json({ url: store.urlFor(rel), pathname: rel, size });
         resolve();
       });
