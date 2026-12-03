@@ -1,0 +1,114 @@
+name: Sync and Deploy
+
+on:
+  schedule:
+    # 每 6 小时检查一次 (UTC 0, 6, 12, 18)
+    - cron: '0 */6 * * *'
+  workflow_dispatch:  # 手动触发
+  push:
+    branches: [main]
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout mirror repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+
+      - name: Add upstream remote
+        run: |
+          git remote add upstream https://github.com/xmcsimonAAA/IR-official-web.git || true
+          git fetch upstream
+
+      - name: Check for updates
+        id: check
+        run: |
+          git fetch upstream
+          # 检查上游是否有新的 commit（镜像仓库可能比上游多工作流文件）
+          NEW_COMMITS=$(git log HEAD..upstream/main --oneline 2>/dev/null | wc -l)
+          if [ "$NEW_COMMITS" -gt 0 ]; then
+            echo "has_updates=true" >> $GITHUB_OUTPUT
+            echo "Found $NEW_COMMITS new commits from upstream"
+            git log HEAD..upstream/main --oneline
+          else
+            echo "has_updates=false" >> $GITHUB_OUTPUT
+            echo "No updates found"
+          fi
+
+      - name: Sync from upstream
+        if: steps.check.outputs.has_updates == 'true'
+        run: |
+          git reset --hard upstream/main
+          git push origin main --force
+
+      - name: Set deploy trigger
+        id: deploy
+        if: steps.check.outputs.has_updates == 'true'
+        run: echo "trigger=true" >> $GITHUB_OUTPUT
+
+    outputs:
+      trigger: ${{ steps.deploy.outputs.trigger }}
+
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.trigger == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        uses: webfactory/ssh-agent-action@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Add server to known hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H 3.22.41.185 >> ~/.ssh/known_hosts
+
+      - name: Deploy to server
+        run: |
+          ssh ubuntu@3.22.41.185 << 'EOF'
+            set -e
+
+            # 备份
+            app=/opt/xmax-ir
+            backup="/var/backups/xmax-ir-$(date +%Y%m%d-%H%M%S)"
+            sudo install -d -m 0700 "$backup"
+            sudo cp -a "$app" "$backup/app"
+            sudo cp -a /var/lib/xmax-ir "$backup/data"
+
+            # 从镜像仓库拉取更新
+            cd /tmp
+            rm -rf IR-official-web
+            git clone https://github.com/hutumolu/IR-official-web.git
+            cd IR-official-web
+
+            # 更新程序文件
+            sudo cp -a api public tools deploy server.js package.json README.md UPDATE.md "$app/"
+            sudo chmod -R a+rX "$app/api" "$app/public" "$app/tools" "$app/deploy"
+            sudo chmod a+r "$app/server.js" "$app/package.json"
+
+            # 重启服务
+            sudo systemctl restart xmax-ir
+
+            # 健康检查
+            sleep 3
+            curl -fsS http://127.0.0.1:3000/healthz || exit 1
+
+            echo "Deployment completed successfully"
+          EOF
+
+      - name: Verify deployment
+        run: |
+          curl -fsS https://ir.xmax.com/healthz
+          echo ""
+          echo "IR website deployed successfully!"
